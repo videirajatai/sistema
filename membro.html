@@ -421,7 +421,7 @@
         <div id="aba-biblia" class="tab-content active">
             <div class="biblia-controles">
                 <button class="versao-selector-btn" id="btnSeletorVersao" onclick="abrirModalVersao()">
-                    <span id="versaoSiglaAtual">MSG</span>
+                    <span id="versaoSiglaAtual">ARA</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
@@ -798,7 +798,7 @@ async function baixarPalavraWord() {
 }
 
         // ================= SELEÇÃO DE VERSÃO (MODAL) =================
-        let versaoSelecionada = localStorage.getItem('biblia_versao') || 'msg';
+        let versaoSelecionada = localStorage.getItem('biblia_versao') || 'aa';
         const siglasVersoes = { msg: 'MSGPT', nvi: 'NVI', aa: 'ARA', acf: 'ACF', ntlh: 'NTLH' };
         const nomesCompletos = {
             msg: 'A Mensagem',

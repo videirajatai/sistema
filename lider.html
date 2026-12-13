@@ -1963,7 +1963,7 @@
         }
 
     // ========== BÍBLIA ==========
-    let versaoSelecionada = localStorage.getItem('biblia_versao') || 'msg';
+    let versaoSelecionada = localStorage.getItem('biblia_versao') || 'aa';
     const siglasVersoes = { msg:'MSG', nvi:'NVI', aa:'ARA', acf:'ACF', ntlh:'NTLH' };
     const nomesCompletos = { msg:'A Mensagem', nvi:'Nova Versão Internacional', aa:'Almeida Revista e Atualizada', acf:'Almeida Corrigida Fiel', ntlh:'Nova Tradução na Linguagem de Hoje' };
 
@@ -3000,7 +3000,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div class="biblia-controles">
             <button class="versao-selector-btn" id="btnSeletorVersao" onclick="abrirModalVersao()">
-                <span id="versaoSiglaAtual">MSG</span><i class="fas fa-chevron-down"></i>
+                <span id="versaoSiglaAtual">ARA</span><i class="fas fa-chevron-down"></i>
             </button>
             <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
             <select id="biblia-capitulo" onchange="Biblia.onCapituloChange()"></select>

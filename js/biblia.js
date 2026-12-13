@@ -62,7 +62,7 @@ const Biblia = (function() {
     ];
 
     // Estado interno
-    let versaoAtiva = 'msg';                      // 'msg', 'nvi', 'aa', 'acf'
+    let versaoAtiva = 'aa';                       // 'msg', 'nvi', 'aa', 'acf' (ARA é o padrão)
     let bibliaUnica = null;                      // objeto JSON completo para versões únicas
     let listeners = [];
 
