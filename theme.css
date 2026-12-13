@@ -67,3 +67,207 @@ a:hover { color: var(--primary-light); }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
 :focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+
+/* ============================================================
+   BÍBLIA — títulos, subtítulos e versão A Mensagem (MSG)
+   A Mensagem agrupa faixas de versículos e por isso fica fora
+   dos destaques por cor e das notas.
+   ============================================================ */
+.biblia-texto-area .biblia-cap-titulo {
+    color: var(--primary);
+    font-family: 'Outfit', 'DM Sans', sans-serif;
+    margin: 0 0 14px;
+}
+.biblia-texto-area .biblia-subtitulo {
+    color: #4a5f74;
+    font-family: 'Outfit', 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 20px 0 8px;
+}
+.biblia-texto-area .biblia-aviso-marcas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--accent-700);
+    background: var(--accent-050);
+    border: 1px solid rgba(63, 174, 159, 0.35);
+    border-radius: 12px;
+}
+.biblia-texto-area .biblia-aviso-marcas i { font-size: 0.9rem; }
+.biblia-texto-area .verse-msg {
+    margin: 0 0 12px;
+    line-height: 1.8;
+    text-align: justify;
+    color: inherit;
+}
+.biblia-texto-area .verse-msg .vnum-msg {
+    color: var(--accent-700);
+    font-weight: 700;
+    margin-right: 5px;
+    font-size: 0.78em;
+    vertical-align: super;
+}
+
+/* ============================================================
+   NAVEGAÇÃO PADRÃO — sidebar (desktop) + dock inferior (mobile)
+   Ativada por: <nav class="nav-menu nav-padrao"> ... </nav>
+   e <body class="nav-dock-page">.
+   Escopo restrito a .nav-padrao para não afetar outras telas.
+   ============================================================ */
+.nav-padrao .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 16px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nav-padrao .nav-brand img {
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.6);
+}
+.nav-padrao .nav-brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.nav-padrao .nav-brand-text strong { font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 700; color: #fff; }
+.nav-padrao .nav-brand-text span { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #8fe0d2; margin-top: 3px; }
+
+.nav-padrao .nav-lbl-sm { display: none; }
+.nav-padrao .nav-btn.nav-more { display: none; }
+
+@media (min-width: 901px) {
+    .nav-padrao {
+        position: fixed;
+        left: 18px; top: 18px; bottom: 18px;
+        width: 236px;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 6px;
+        margin: 0;
+        padding: 18px 14px;
+        border-radius: 24px;
+        background: var(--blue-grad);
+        box-shadow: 0 40px 80px -40px rgba(6, 35, 58, 0.55);
+        overflow-y: auto;
+        z-index: 50;
+    }
+    .nav-padrao .nav-brand { display: flex; }
+    .nav-padrao .nav-btn {
+        flex: none;
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: transparent;
+        color: #a9c6e0;
+        box-shadow: none;
+        font-size: 0.86rem;
+        text-align: left;
+    }
+    .nav-padrao .nav-btn i { width: 20px; font-size: 1.02rem; color: #6fa8d6; }
+    .nav-padrao .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-padrao .nav-btn.active { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: none; }
+    .nav-padrao .nav-btn.active i { color: #8fe0d2; }
+    body.nav-dock-page { padding-left: 290px; }
+}
+
+@media (max-width: 900px) {
+    .nav-padrao {
+        position: fixed;
+        left: 0; right: 0; bottom: 0; top: auto;
+        z-index: 90;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 0;
+        width: auto;
+        margin: 0;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        border-radius: 22px 22px 0 0;
+        background: var(--blue-grad);
+        box-shadow: 0 -24px 50px -30px rgba(0, 0, 0, 0.7);
+        overflow: visible;
+    }
+    .nav-padrao .nav-brand { display: none; }
+    .nav-padrao .nav-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 1px;
+        border-radius: 12px;
+        background: transparent;
+        color: #a9c6e0;
+        box-shadow: none;
+        font-size: 0.5rem;
+        line-height: 1.05;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .nav-padrao .nav-btn i { width: auto; font-size: 1rem; color: #8fb6d8; }
+    .nav-padrao .nav-btn.active { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: none; }
+    .nav-padrao .nav-btn.active i { color: #8fe0d2; }
+    .nav-padrao .nav-lbl { display: none; }
+    .nav-padrao .nav-lbl-sm { display: inline; }
+    .nav-padrao .nav-btn.secundaria { display: none; }
+    .nav-padrao .nav-btn.nav-more { display: flex; }
+    body.nav-dock-page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Gaveta "Mais" (reaproveita o padrão do lider) */
+.menu-mais-overlay {
+    position: fixed; inset: 0;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(6, 25, 40, 0.5);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    z-index: 95;
+}
+.menu-mais-sheet {
+    width: 100%; max-width: 520px;
+    background: #fff;
+    border-radius: 26px 26px 0 0;
+    padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.55);
+    animation: navSheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes navSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.menu-mais-grip { width: 44px; height: 5px; border-radius: 999px; background: #d7e2ee; margin: 0 auto 16px; }
+.menu-mais-title { margin: 0 6px 12px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-light); }
+.menu-mais-item {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 14px; margin-bottom: 10px;
+    border: 1px solid var(--border); border-radius: 16px; background: #fff;
+    font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.menu-mais-item:hover { border-color: #cfe0f0; box-shadow: 0 4px 14px -6px rgba(10, 31, 51, 0.14); transform: translateY(-1px); }
+.menu-mais-item i:first-child { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--primary-050); color: var(--primary); font-size: 1rem; }
+.menu-mais-item .arrow { margin-left: auto; color: var(--text-light); font-size: 0.8rem; }
+.menu-mais-cancel {
+    width: 100%; padding: 14px; margin-top: 4px;
+    border: none; border-radius: 16px; background: #eef3f8; color: var(--text-light);
+    font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+.menu-mais-cancel:hover { background: #e1eaf3; color: var(--ink); }
+@media (min-width: 901px) {
+    .menu-mais-overlay { display: none !important; }
+}

@@ -289,7 +289,7 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="css/biblia-marcacoes.css">
 </head>
-<body>
+<body class="nav-dock-page">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1059,7 +1059,30 @@ function capituloProximo() {
     if (s === 'biblia') abrirBiblia();
     if (s === 'relatorios') carregarRelatorios();   // importante para carregar os dados
 }
-    
+
+    // ========== GAVETA "MAIS" (dock mobile) ==========
+    function abrirMenuNavMais() {
+        const ov = document.getElementById('menuNavMaisOverlay');
+        if (!ov) return;
+        ov.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function fecharMenuNavMais() {
+        const ov = document.getElementById('menuNavMaisOverlay');
+        if (!ov) return;
+        ov.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+    function irParaSecaoMaisNav(s) {
+        mudarSecao(s);
+        fecharMenuNavMais();
+        const mais = document.getElementById('btn-mais');
+        if (mais) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            mais.classList.add('active');
+        }
+    }
+
     function fecharModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -1176,14 +1199,19 @@ function capituloProximo() {
         </div>
     </div>
 
-    <div class="nav-menu">
-        <button id="btn-minha-rede" class="nav-btn active" onclick="mudarSecao('minha-rede')"><i class="fas fa-network-wired"></i> Minha Rede</button>
-        <button id="btn-celulas" class="nav-btn" onclick="mudarSecao('celulas')"><i class="fas fa-church"></i> Células</button>
-        <button id="btn-biblia" class="nav-btn" onclick="mudarSecao('biblia')"><i class="fas fa-bible"></i> Bíblia</button>
-        <button id="btn-arquivos" class="nav-btn" onclick="mudarSecao('arquivos')"><i class="fas fa-archive"></i> Inativos</button>
-        <button id="btn-agenda" class="nav-btn" onclick="mudarSecao('agenda')"><i class="far fa-calendar-alt"></i> Agenda</button>
-        <button id="btn-palavras" class="nav-btn" onclick="mudarSecao('palavras')"><i class="fas fa-book-open"></i> Palavras</button>
-    </div>
+    <nav class="nav-menu nav-padrao">
+        <div class="nav-brand">
+            <img src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" alt="Videira">
+            <div class="nav-brand-text"><strong>Videira</strong><span>Jataí</span></div>
+        </div>
+        <button id="btn-minha-rede" class="nav-btn active" onclick="mudarSecao('minha-rede')"><i class="fas fa-network-wired"></i> <span class="nav-lbl">Minha Rede</span><span class="nav-lbl-sm">Rede</span></button>
+        <button id="btn-celulas" class="nav-btn" onclick="mudarSecao('celulas')"><i class="fas fa-church"></i> <span class="nav-lbl">Células</span><span class="nav-lbl-sm">Células</span></button>
+        <button id="btn-biblia" class="nav-btn" onclick="mudarSecao('biblia')"><i class="fas fa-bible"></i> <span class="nav-lbl">Bíblia</span><span class="nav-lbl-sm">Bíblia</span></button>
+        <button id="btn-arquivos" class="nav-btn secundaria" onclick="mudarSecao('arquivos')"><i class="fas fa-archive"></i> <span class="nav-lbl">Inativos</span><span class="nav-lbl-sm">Inativos</span></button>
+        <button id="btn-agenda" class="nav-btn" onclick="mudarSecao('agenda')"><i class="far fa-calendar-alt"></i> <span class="nav-lbl">Agenda</span><span class="nav-lbl-sm">Agenda</span></button>
+        <button id="btn-palavras" class="nav-btn secundaria" onclick="mudarSecao('palavras')"><i class="fas fa-book-open"></i> <span class="nav-lbl">Palavras</span><span class="nav-lbl-sm">Palavras</span></button>
+        <button class="nav-btn nav-more" id="btn-mais" onclick="abrirMenuNavMais()" aria-label="Mais opções"><i class="fas fa-ellipsis"></i> <span class="nav-lbl">Mais</span><span class="nav-lbl-sm">Mais</span></button>
+    </nav>
 
     <div id="secao-minha-rede">
         <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
@@ -1416,6 +1444,17 @@ function capituloProximo() {
         <div class="versao-lista" id="listaVersoes"></div>
     </div>
 </div>
+<!-- MENU MOBILE (gaveta "Mais") -->
+<div id="menuNavMaisOverlay" class="menu-mais-overlay hidden" onclick="fecharMenuNavMais()">
+    <div class="menu-mais-sheet" onclick="event.stopPropagation()">
+        <div class="menu-mais-grip"></div>
+        <p class="menu-mais-title">Mais opções</p>
+        <button onclick="irParaSecaoMaisNav('arquivos')" class="menu-mais-item"><i class="fas fa-archive"></i> Inativos <i class="fas fa-chevron-right arrow"></i></button>
+        <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> Palavras <i class="fas fa-chevron-right arrow"></i></button>
+        <button onclick="fecharMenuNavMais()" class="menu-mais-cancel">Fechar</button>
+    </div>
+</div>
+
 <script src="js/pwa.js"></script>
 
 </body>

@@ -94,6 +94,14 @@ const Biblia = (function() {
         }
     }
 
+    // Atualiza a sigla exibida no botão de versão (usado quando a versão
+    // muda de forma programática, por exemplo ao abrir uma marca).
+    const SIGLAS_UI = { msg: 'MSG', nvi: 'NVI', aa: 'ARA', acf: 'ACF', ntlh: 'NTLH' };
+    function _atualizarSiglaUI() {
+        const el = document.getElementById('versaoSiglaAtual');
+        if (el) el.textContent = SIGLAS_UI[versaoAtiva] || String(versaoAtiva || '').toUpperCase();
+    }
+
     // Monta o HTML de um versículo clicável.
     function _versiculoHtml(opts) {
         const { canon, livroNome, cap, vnum, vlabel, texto } = opts;
@@ -199,6 +207,7 @@ const Biblia = (function() {
                     selectLivro.innerHTML = '<option>Erro ao carregar</option>';
                 }
             }
+            _atualizarSiglaUI();
             _notificar();
         },
 
@@ -263,22 +272,17 @@ const Biblia = (function() {
                     const versiculos = await resp.json();
 
                     let html = `<h3 class="biblia-cap-titulo">${nomeLivro} ${cap}</h3>`;
+                    html += `<div class="biblia-aviso-marcas"><i class="fas fa-highlighter"></i> Destaques e notas estão disponíveis nas versões NVI, ARA e ACF.</div>`;
                     versiculos.forEach(v => {
                         const vlabel = String(v.number == null ? '' : v.number);
-                        const vnum = parseInt(vlabel, 10) || vlabel;
                         if (v.title) html += `<h4 class="biblia-subtitulo">${v.title}</h4>`;
-                        html += _versiculoHtml({
-                            canon: livroId,
-                            livroNome: nomeLivro,
-                            cap: cap,
-                            vnum: vnum,
-                            vlabel: vlabel,
-                            texto: v.content
-                        });
+                        // A Mensagem agrupa faixas de versículos (ex.: "1-2"),
+                        // então não é marcável por versículo e fica fora das notas.
+                        html += `<p class="verse-msg"><sup class="vnum-msg">${vlabel}</sup>${v.content == null ? '' : v.content}</p>`;
                     });
                     conteudo.innerHTML = html;
                     localStorage.setItem(`biblia_cap_msg_${livroId}`, cap);
-                    _notificarLeitura(conteudo, { livro: livroId, livroNome: nomeLivro, cap: Number(cap), versao: versaoAtiva });
+                    // Não notifica marcações: esta versão não participa de destaques/notas.
                 } else {
                     // Versão única
                     if (!bibliaUnica) await _carregarVersaoUnica(versaoAtiva);
@@ -329,17 +333,17 @@ const Biblia = (function() {
             const selectCap = document.getElementById('biblia-capitulo');
             if (!selectLivro || !selectCap) return;
             try {
+                // A Mensagem agrupa versículos e não participa de destaques/notas.
+                // Ao abrir uma marca, mudamos para NVI para exibir o versículo certo.
                 if (versaoAtiva === 'msg') {
-                    selectLivro.value = livroCanonico;
-                    this.atualizarCapitulosMsg();
-                } else {
-                    if (!bibliaUnica) await _carregarVersaoUnica(versaoAtiva);
-                    const idx = LIVROS_MSG.findIndex(l => l.id === livroCanonico);
-                    const livro = bibliaUnica[idx];
-                    if (!livro) return;
-                    selectLivro.value = livro.abbrev;
-                    this.atualizarCapitulosUnico();
+                    await this.mudarVersao('nvi');
                 }
+                if (!bibliaUnica) await _carregarVersaoUnica(versaoAtiva);
+                const idx = LIVROS_MSG.findIndex(l => l.id === livroCanonico);
+                const livro = bibliaUnica[idx];
+                if (!livro) return;
+                selectLivro.value = livro.abbrev;
+                this.atualizarCapitulosUnico();
                 selectCap.value = String(capitulo);
                 await this.carregarCapitulo();
             } catch (e) { console.warn('Bíblia: não foi possível navegar', e); }
