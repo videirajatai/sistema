@@ -231,43 +231,63 @@ a:hover { color: var(--primary-light); }
     body.nav-dock-page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* Gaveta "Mais" (reaproveita o padrão do lider) */
+/* Menu "Mais" — coluna fina que sobe a partir do botão Mais (dock) */
 .menu-mais-overlay {
     position: fixed; inset: 0;
-    display: flex; align-items: flex-end; justify-content: center;
-    background: rgba(6, 25, 40, 0.5);
-    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    background: transparent;
     z-index: 95;
 }
 .menu-mais-sheet {
-    width: 100%; max-width: 520px;
-    background: #fff;
-    border-radius: 26px 26px 0 0;
-    padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.55);
-    animation: navSheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    position: absolute;
+    right: 6px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 92px;
+    padding: 8px 6px;
+    border-radius: 18px 18px 8px 8px;
+    background: var(--blue-grad);
+    box-shadow: 0 -18px 40px -18px rgba(0, 0, 0, 0.6);
+    transform-origin: bottom right;
+    animation: navColUp 0.18s ease-out;
 }
-@keyframes navSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.menu-mais-grip { width: 44px; height: 5px; border-radius: 999px; background: #d7e2ee; margin: 0 auto 16px; }
-.menu-mais-title { margin: 0 6px 12px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-light); }
+@keyframes navColUp {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.menu-mais-grip, .menu-mais-title, .menu-mais-cancel { display: none; }
 .menu-mais-item {
-    display: flex; align-items: center; gap: 14px; width: 100%;
-    padding: 14px; margin-bottom: 10px;
-    border: 1px solid var(--border); border-radius: 16px; background: #fff;
-    font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #a9c6e0;
+    font-family: inherit;
+    font-size: 0.55rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
     cursor: pointer;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
-.menu-mais-item:hover { border-color: #cfe0f0; box-shadow: 0 4px 14px -6px rgba(10, 31, 51, 0.14); transform: translateY(-1px); }
-.menu-mais-item i:first-child { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--primary-050); color: var(--primary); font-size: 1rem; }
-.menu-mais-item .arrow { margin-left: auto; color: var(--text-light); font-size: 0.8rem; }
-.menu-mais-cancel {
-    width: 100%; padding: 14px; margin-top: 4px;
-    border: none; border-radius: 16px; background: #eef3f8; color: var(--text-light);
-    font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease;
+.menu-mais-item i:first-child {
+    display: inline;
+    width: auto; height: auto;
+    border-radius: 0;
+    background: transparent;
+    color: #8fb6d8;
+    font-size: 1rem;
 }
-.menu-mais-cancel:hover { background: #e1eaf3; color: var(--ink); }
+.menu-mais-item .arrow { display: none; }
+.menu-mais-item:hover, .menu-mais-item:active { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.menu-mais-item:hover i:first-child, .menu-mais-item:active i:first-child { color: #8fe0d2; }
 @media (min-width: 901px) {
     .menu-mais-overlay { display: none !important; }
 }

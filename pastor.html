@@ -3311,16 +3311,13 @@
         </div>
     </div>
 
-    <!-- MENU MOBILE (gaveta "Mais") -->
+    <!-- MENU "MAIS" (coluna que sobe a partir do dock) -->
     <div id="menuNavMaisOverlay" class="menu-mais-overlay hidden" onclick="fecharMenuNavMais()">
         <div class="menu-mais-sheet" onclick="event.stopPropagation()">
-            <div class="menu-mais-grip"></div>
-            <p class="menu-mais-title">Mais opções</p>
-            <button onclick="irParaSecaoMaisNav('sugestoes')" class="menu-mais-item"><i class="fas fa-hands-praying"></i> Pedidos <i class="fas fa-chevron-right arrow"></i></button>
-            <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> Palavras <i class="fas fa-chevron-right arrow"></i></button>
-            <button onclick="irParaSecaoMaisNav('eventos')" class="menu-mais-item"><i class="fas fa-calendar-check"></i> Eventos <i class="fas fa-chevron-right arrow"></i></button>
-            <button onclick="irParaSecaoMaisNav('minha-igreja')" class="menu-mais-item"><i class="fas fa-chart-bar"></i> Minha Igreja <i class="fas fa-chevron-right arrow"></i></button>
-            <button onclick="fecharMenuNavMais()" class="menu-mais-cancel">Fechar</button>
+            <button onclick="irParaSecaoMaisNav('sugestoes')" class="menu-mais-item"><i class="fas fa-hands-praying"></i> <span>Pedidos</span></button>
+            <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> <span>Palavras</span></button>
+            <button onclick="irParaSecaoMaisNav('eventos')" class="menu-mais-item"><i class="fas fa-calendar-check"></i> <span>Eventos</span></button>
+            <button onclick="irParaSecaoMaisNav('minha-igreja')" class="menu-mais-item"><i class="fas fa-chart-bar"></i> <span>Igreja</span></button>
         </div>
     </div>
 

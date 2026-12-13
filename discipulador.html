@@ -1444,14 +1444,11 @@ function capituloProximo() {
         <div class="versao-lista" id="listaVersoes"></div>
     </div>
 </div>
-<!-- MENU MOBILE (gaveta "Mais") -->
+<!-- MENU "MAIS" (coluna que sobe a partir do dock) -->
 <div id="menuNavMaisOverlay" class="menu-mais-overlay hidden" onclick="fecharMenuNavMais()">
     <div class="menu-mais-sheet" onclick="event.stopPropagation()">
-        <div class="menu-mais-grip"></div>
-        <p class="menu-mais-title">Mais opções</p>
-        <button onclick="irParaSecaoMaisNav('arquivos')" class="menu-mais-item"><i class="fas fa-archive"></i> Inativos <i class="fas fa-chevron-right arrow"></i></button>
-        <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> Palavras <i class="fas fa-chevron-right arrow"></i></button>
-        <button onclick="fecharMenuNavMais()" class="menu-mais-cancel">Fechar</button>
+        <button onclick="irParaSecaoMaisNav('arquivos')" class="menu-mais-item"><i class="fas fa-archive"></i> <span>Inativos</span></button>
+        <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> <span>Palavras</span></button>
     </div>
 </div>
 
