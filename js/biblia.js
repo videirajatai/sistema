@@ -71,6 +71,38 @@ const Biblia = (function() {
         listeners.forEach(cb => cb());
     }
 
+    // Escapa um valor para uso seguro dentro de atributos HTML.
+    function _escapeAttr(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    // Chave canônica do livro (mesma em todas as versões), baseada na ordem
+    // do cânon. Permite que destaques/notas valham em qualquer tradução.
+    function _livroCanonico(indice, fallback) {
+        const livro = LIVROS_MSG[indice];
+        return (livro && livro.id) ? livro.id : String(fallback || '').toLowerCase();
+    }
+
+    // Avisa o módulo de destaques/notas que um capítulo foi renderizado.
+    function _notificarLeitura(container, ctx) {
+        if (typeof BibliaMarcacoes !== 'undefined' && BibliaMarcacoes.aplicarCapitulo) {
+            try { BibliaMarcacoes.aplicarCapitulo(container, ctx); } catch (e) { console.warn(e); }
+        }
+    }
+
+    // Monta o HTML de um versículo clicável.
+    function _versiculoHtml(opts) {
+        const { canon, livroNome, cap, vnum, vlabel, texto } = opts;
+        const ref = `${canon}.${cap}.${vnum}`;
+        return `<p class="verse" data-livro="${_escapeAttr(canon)}" data-livro-nome="${_escapeAttr(livroNome)}" data-cap="${cap}" data-v="${vnum}" data-vlabel="${_escapeAttr(vlabel)}" data-ref="${_escapeAttr(ref)}">` +
+            `<span class="vnum">${_escapeAttr(vlabel)}</span>` +
+            `<span class="vtext">${texto}</span></p>`;
+    }
+
     async function _carregarVersaoUnica(id) {
         const info = VERSOES[id];
         if (!info || info.tipo !== 'unico') return null;
@@ -230,14 +262,23 @@ const Biblia = (function() {
                     if (!resp.ok) throw new Error('Capítulo não encontrado');
                     const versiculos = await resp.json();
 
-                    let html = `<h3 style="color: var(--ouro-videira); margin-bottom: 25px;">${nomeLivro} ${cap}</h3>`;
+                    let html = `<h3 class="biblia-cap-titulo">${nomeLivro} ${cap}</h3>`;
                     versiculos.forEach(v => {
-                        html += `<div style="margin-bottom: 15px;">`;
-                        if (v.title) html += `<h4 style="color: #475569; font-size: 0.95rem; margin-top: 25px; margin-bottom: 10px;">${v.title}</h4>`;
-                        html += `<p style="margin:0; text-align:justify;"><sup style="color:var(--ouro-videira); font-weight:bold; margin-right:4px;">${v.number}</sup>${v.content}</p></div>`;
+                        const vlabel = String(v.number == null ? '' : v.number);
+                        const vnum = parseInt(vlabel, 10) || vlabel;
+                        if (v.title) html += `<h4 class="biblia-subtitulo">${v.title}</h4>`;
+                        html += _versiculoHtml({
+                            canon: livroId,
+                            livroNome: nomeLivro,
+                            cap: cap,
+                            vnum: vnum,
+                            vlabel: vlabel,
+                            texto: v.content
+                        });
                     });
                     conteudo.innerHTML = html;
                     localStorage.setItem(`biblia_cap_msg_${livroId}`, cap);
+                    _notificarLeitura(conteudo, { livro: livroId, livroNome: nomeLivro, cap: Number(cap), versao: versaoAtiva });
                 } else {
                     // Versão única
                     if (!bibliaUnica) await _carregarVersaoUnica(versaoAtiva);
@@ -245,12 +286,23 @@ const Biblia = (function() {
                     if (!livro) throw new Error('Livro não encontrado');
                     const versiculos = livro.chapters[parseInt(cap)-1] || [];
                     
-                    let html = `<h3 style="color: var(--ouro-videira); margin-bottom: 25px;">${livro.name} ${cap}</h3>`;
+                    const bookIndex = bibliaUnica.indexOf(livro);
+                    const canon = _livroCanonico(bookIndex, livro.abbrev);
+                    let html = `<h3 class="biblia-cap-titulo">${livro.name} ${cap}</h3>`;
                     versiculos.forEach((texto, idx) => {
-                        html += `<p style="margin:0 0 12px; text-align:justify;"><sup style="color:var(--ouro-videira); font-weight:bold; margin-right:6px;">${idx+1}</sup>${texto}</p>`;
+                        const vnum = idx + 1;
+                        html += _versiculoHtml({
+                            canon: canon,
+                            livroNome: livro.name,
+                            cap: cap,
+                            vnum: vnum,
+                            vlabel: vnum,
+                            texto: texto
+                        });
                     });
                     conteudo.innerHTML = html;
                     localStorage.setItem(`biblia_cap_${versaoAtiva}_${livroId}`, cap);
+                    _notificarLeitura(conteudo, { livro: canon, livroNome: livro.name, cap: Number(cap), versao: versaoAtiva });
                 }
             } catch (e) {
                 conteudo.innerHTML = `<p style="color:#dc3545;"><i class="fas fa-exclamation-triangle"></i> Erro ao carregar.</p>`;
@@ -269,6 +321,28 @@ const Biblia = (function() {
 
         onCapituloChange() {
             this.carregarCapitulo();
+        },
+
+        // Navega para um livro/capítulo pela chave canônica (usado em "Minhas marcas")
+        async irPara(livroCanonico, capitulo) {
+            const selectLivro = document.getElementById('biblia-livro');
+            const selectCap = document.getElementById('biblia-capitulo');
+            if (!selectLivro || !selectCap) return;
+            try {
+                if (versaoAtiva === 'msg') {
+                    selectLivro.value = livroCanonico;
+                    this.atualizarCapitulosMsg();
+                } else {
+                    if (!bibliaUnica) await _carregarVersaoUnica(versaoAtiva);
+                    const idx = LIVROS_MSG.findIndex(l => l.id === livroCanonico);
+                    const livro = bibliaUnica[idx];
+                    if (!livro) return;
+                    selectLivro.value = livro.abbrev;
+                    this.atualizarCapitulosUnico();
+                }
+                selectCap.value = String(capitulo);
+                await this.carregarCapitulo();
+            } catch (e) { console.warn('Bíblia: não foi possível navegar', e); }
         },
 
         getVersaoAtiva() { return versaoAtiva; }

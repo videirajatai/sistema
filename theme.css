@@ -1,0 +1,69 @@
+/* ============================================================
+   Tema Videira — identidade global
+   Azul profundo (marca) + verde do logo (destaque) + Outfit/DM Sans.
+
+   IMPORTANTE: carregue este arquivo como o ÚLTIMO <link> de estilo
+   da página (depois do CSS inline) para que ele sobrescreva os
+   :root antigos e remapeie as variáveis legadas (--ouro-videira etc.).
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
+
+:root {
+    /* marca */
+    --primary: #0a3d66;
+    --primary-light: #0e5285;
+    --primary-700: #062a47;
+    --primary-hover: #0e5285;
+    --primary-050: #e6eff7;
+    --accent: #3fae9f;
+    --accent-700: #1f7a6e;
+    --accent-050: #e6f7f4;
+
+    /* gradientes */
+    --blue-grad: linear-gradient(135deg, #0e5285 0%, #0a3d66 60%, #062a47 100%);
+    --green-grad: linear-gradient(135deg, #5fc7b6 0%, #3fae9f 55%, #1f7a6e 100%);
+
+    /* neutros */
+    --ink: #0a1f33;
+    --text: #24384c;
+    --text-main: #24384c;
+    --text-light: #66798c;
+    --muted: #66798c;
+    --border: #e1eaf3;
+    --border-color: #e1eaf3;
+    --border-strong: #d0ddea;
+    --bg-body: #eef3f8;
+    --bg-color: #f5f8fb;
+    --card: #ffffff;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+
+    /* aliases legados (mantêm as telas antigas coerentes) */
+    --ouro-videira: var(--primary);
+    --ouro-escuro: var(--primary-700);
+    --wine: var(--primary);
+    --vinho: var(--primary);
+    --bordo: var(--primary);
+    --gold: var(--accent);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    font-family: 'DM Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--text-main);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', 'DM Sans', sans-serif;
+}
+
+a { color: var(--primary); }
+a:hover { color: var(--primary-light); }
+
+::selection { background: rgba(63, 174, 159, 0.28); color: var(--ink); }
+
+::-webkit-scrollbar-thumb { background: #c2d0dd; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }

@@ -15,6 +15,7 @@
     <script src="https://unpkg.com/html-to-docx@1.9.1/dist/html-to-docx.umd.js"></script>
     <!-- Módulo centralizado da Bíblia -->
     <script src="js/biblia.js"></script>
+    <script src="js/biblia-marcacoes.js"></script>
     <script src="config.js"></script>
     <script src="js/vendor/qrcode.min.js"></script>
     <script src="js/push.js"></script>
@@ -25,13 +26,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sistema de Células - Videira">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0a3d66">
     <link rel="manifest" href="manifest.json">
 
     <style>
         :root {
-            --primary: #600018; 
-            --accent: #D4AF37;
+            --primary: #0a3d66; 
+            --accent: #3fae9f;
             --bg-color: #f4f7f6;
             --text-main: #333333;
             --text-light: #718096;
@@ -39,7 +40,7 @@
             --shadow: 0 4px 15px rgba(0,0,0,0.05);
             --radius: 12px;
             --ouro-videira: #b8860b;
-            --ouro-escuro: #8a6508;
+            --ouro-escuro: #1f7a6e;
         }
 
         body, html { 
@@ -171,7 +172,7 @@
             box-shadow: var(--shadow);
             line-height: 1.8;
             font-size: 1rem;
-            color: #334155;
+            color: #24384c;
         }
         .biblia-placeholder { text-align: center; color: #94a3b8; font-style: italic; margin-top: 20px; }
 
@@ -186,7 +187,7 @@
             z-index: 15;
         }
         .nav-capitulo-btn {
-            background: rgba(96, 0, 24, 0.7);
+            background: rgba(10, 61, 102, 0.7);
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
             color: white;
@@ -369,7 +370,7 @@
             padding: 12px;
             font-family: monospace;
             font-size: 0.95rem;
-            color: #334155;
+            color: #24384c;
             font-weight: bold;
             outline: none;
             text-align: center;
@@ -389,6 +390,8 @@
         }
         .pix-copy-box button:active { background: #059669; }
     </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="css/biblia-marcacoes.css">
 </head>
 <body>
 
@@ -423,6 +426,7 @@
                 </button>
                 <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
                 <select id="biblia-capitulo" onchange="Biblia.onCapituloChange()"></select>
+                <button class="biblia-tool escura" type="button" onclick="BibliaMarcacoes.abrirLista()" title="Minhas marcas" aria-label="Minhas marcas"><i class="fas fa-bookmark"></i></button>
             </div>
             <div class="biblia-texto-area" id="biblia-conteudo">
                 <p class="biblia-placeholder"><i class="fas fa-spinner fa-spin"></i> Carregando texto...</p>
@@ -575,6 +579,7 @@
 
             const navContainer = document.getElementById('navCapituloContainer');
             navContainer.style.display = (idAba === 'aba-biblia') ? 'flex' : 'none';
+            if (idAba === 'aba-biblia' && typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.sincronizar();
         }
 
         // ================= PIX (aba Ofertas) =================
@@ -690,15 +695,15 @@
                 const descEv = a[2] || '';
                 const tipoEv = a[3] || 'Agenda';
                 let corTipo = "#3b82f6";
-                if(tituloEv.toLowerCase().includes('culto')) corTipo = "#600018";
+                if(tituloEv.toLowerCase().includes('culto')) corTipo = "#0a3d66";
                 if(tituloEv.toLowerCase().includes('célula')) corTipo = "#10b981";
                 div.innerHTML += `
                 <div class="member-card">
                     <div class="card-header">
-                        <strong style="font-size: 1.1rem; color: #1e293b;">${dataEv}</strong>
+                        <strong style="font-size: 1.1rem; color: #0a1f33;">${dataEv}</strong>
                         <span style="background-color: ${corTipo}; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">${tipoEv}</span>
                     </div>
-                    <div style="font-size: 1rem; color: #334155; margin-top: 8px; font-weight: 600;">
+                    <div style="font-size: 1rem; color: #24384c; margin-top: 8px; font-weight: 600;">
                         <i class="far fa-calendar-check" style="color: ${corTipo}; margin-right: 5px;"></i> ${tituloEv}
                     </div>
                     ${descEv ? `<div style="margin-top: 10px; font-size: 0.85rem; color: #64748b; padding: 8px; background: #f8fafc; border-radius: 6px; border-left: 3px solid ${corTipo};">${descEv}</div>` : ''}
@@ -885,6 +890,7 @@ async function baixarPalavraWord() {
 
         // ================= INICIALIZAÇÃO =================
         window.addEventListener('DOMContentLoaded', async () => {
+            if (typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.init();
             if (typeof Biblia !== 'undefined') {
                 await Biblia.inicializar();
                 const saved = localStorage.getItem('biblia_versao');

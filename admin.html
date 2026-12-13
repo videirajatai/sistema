@@ -26,24 +26,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Sistema Videira">
     <meta name="apple-mobile-web-app-title" content="Sistema Videira">
-    <meta name="theme-color" content="#0f172a"> 
+    <meta name="theme-color" content="#0a3d66"> 
     <link rel="manifest" href="manifest.json">
   
     <style>
       .container { max-width: 800px; margin: 0 auto; padding: 15px; }
-      .header { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 15px 20px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; border-left: 5px solid #000; }
-      .header h3 { margin: 0; color: #000; font-weight: 800; text-transform: uppercase; font-size: 1.1rem; }
+      .header { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 15px 20px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; border-left: 5px solid #0a3d66; }
+      .header h3 { margin: 0; color: #0a1f33; font-weight: 800; text-transform: uppercase; font-size: 1.1rem; }
       .btn-refresh { background: none; border: none; font-size: 1.2rem; color: var(--text-light); cursor: pointer; transition: 0.3s; }
       .nav-menu { display: flex; gap: 8px; flex-wrap: nowrap; justify-content: center; margin-bottom: 20px; }
       .nav-btn { flex: 1 1 0; min-width: 0; padding: 12px 6px; border: none; border-radius: 10px; background: white; color: var(--text-light); font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); font-size: 0.78rem; line-height: 1.1; transition: 0.2s; }
       .nav-btn i { font-size: 1.15rem; }
       .nav-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-      .nav-btn.active { background: #000; color: white; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+      .nav-btn.active { background: #0a3d66; color: white; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
       @media (max-width: 380px) { .nav-btn { font-size: 0.7rem; padding: 10px 4px; } .nav-btn i { font-size: 1.05rem; } }
       .subnav { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
       .subnav-btn { flex: 1 1 auto; min-width: 100px; padding: 10px 12px; border: none; border-radius: 8px; background: white; color: var(--text-light); font-weight: 600; font-size: 0.82rem; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
-      .subnav-btn.active { background: #000; color: #fff; }
-      .cfg-title { margin: 18px 0 10px; color: #000; font-size: 0.95rem; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+      .subnav-btn.active { background: #0a3d66; color: #fff; }
+      .cfg-title { margin: 18px 0 10px; color: #0a1f33; font-size: 0.95rem; border-bottom: 1px solid #eee; padding-bottom: 6px; }
       .cfg-title:first-child { margin-top: 0; }
       .cfg-row { display: flex; gap: 12px; flex-wrap: wrap; }
       .cfg-row > div { flex: 1 1 160px; }
@@ -54,11 +54,11 @@
       .user-info h4 { margin: 0 0 4px 0; color: var(--text-main); font-size: 1rem; overflow-wrap: anywhere; }
       .user-info p { margin: 0; font-size: 0.8rem; color: #777; overflow-wrap: anywhere; word-break: break-word; }
       .badge-role { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; background: #eee; color: #555; margin-top: 5px; }
-      .badge-role.Administrador { background: #000; color: #fff; }
-      .badge-role.Pastor { background: rgba(128, 0, 32, 0.1); color: #800020; }
+      .badge-role.Administrador { background: #0a3d66; color: #fff; }
+      .badge-role.Pastor { background: rgba(10, 61, 102, 0.1); color: #0a3d66; }
       .action-btns { display: flex; gap: 8px; flex: 0 0 auto; }
       .btn-icon-action { width: 35px; height: 35px; border-radius: 8px; border: none; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
-      .btn-edit { background: #f0f4f8; color: #0056b3; }
+      .btn-edit { background: #f0f4f8; color: #0a3d66; }
       .btn-del { background: #fdf5f6; color: var(--danger-text); }
       .btn-key { background: #fef9e7; color: #b8860b; }
       .log-card { background: white; padding: 12px 15px; border-radius: 8px; border-left: 3px solid #ccc; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
@@ -69,7 +69,7 @@
       .form-box { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); }
       label { display: block; margin-bottom: 5px; color: var(--text-light); font-weight: 600; font-size: 0.85rem; }
       input, select { width: 100%; padding: 12px; background: var(--input-bg); margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; box-sizing: border-box; }
-      .btn-save { width: 100%; padding: 14px; background: #000; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+      .btn-save { width: 100%; padding: 14px; background: #0a3d66; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
       .btn-add { background: var(--success-text); color: white; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; }
       .hidden { display: none !important; }
       .switch-container { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f9f9f9; border-radius: 8px; border: 1px solid #eee; margin-bottom: 15px; }
@@ -115,22 +115,23 @@
       .notif-label { display: block; font-size: 0.74rem; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: .4px; margin: 0 0 6px 2px; }
       .notif-label span { font-weight: 500; text-transform: none; color: #999; letter-spacing: 0; }
       .notif-input { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid #ddd; border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: #fff; margin: 0 0 14px 0; outline: none; transition: border-color .2s, box-shadow .2s; }
-      .notif-input:focus { border-color: #000; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+      .notif-input:focus { border-color: #0a3d66; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
       textarea.notif-input { resize: vertical; min-height: 76px; }
       .notif-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
       .notif-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #333; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 7px 13px; cursor: pointer; transition: .2s; user-select: none; margin: 0; }
       .notif-chip:hover { background: #ececee; }
       .notif-chip input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; padding: 0; }
-      .notif-chip.on { background: #000; border-color: #000; color: #fff; }
+      .notif-chip.on { background: #0a3d66; border-color: #0a3d66; color: #fff; }
       .notif-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-      .notif-btn { background: #000; color: #fff; border: none; border-radius: 10px; padding: 12px 22px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s; }
+      .notif-btn { background: #0a3d66; color: #fff; border: none; border-radius: 10px; padding: 12px 22px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s; }
       .notif-btn:hover { opacity: .85; }
       .notif-btn:disabled { opacity: .5; cursor: default; }
       .notif-sim { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: #555; cursor: pointer; margin: 0; }
       .notif-sim input { width: auto; margin: 0; padding: 0; }
       .notif-status { font-size: 0.82rem; margin-top: 12px; min-height: 18px; line-height: 1.4; }
     </style>
-  </head>
+      <link rel="stylesheet" href="theme.css">
+</head>
   <body>
     <script>
      (async () => {
@@ -231,7 +232,7 @@
       </div>
 
       <div id="secao-form-usuario" class="form-box hidden">
-        <h3 id="tituloFormUsuario" style="color:#000; margin-top:0;">Novo Usuário</h3>
+        <h3 id="tituloFormUsuario" style="color:#0a1f33; margin-top:0;">Novo Usuário</h3>
         <form id="formUsuario">
           <input type="hidden" name="usuarioOriginal" id="usuarioOriginal">
           
@@ -559,9 +560,9 @@
           <h4 class="cfg-title">Exportar dados</h4>
           <p style="font-size:0.85rem; color:#777; margin-top:0;">Baixe uma cópia dos dados da sua igreja. Útil para backup e conferência.</p>
           <div style="display:flex; flex-direction:column; gap:10px;">
-            <button type="button" class="btn-save" style="background:#334155;" onclick="exportarUsuariosCsv()"><i class="fas fa-file-csv"></i> Usuários (CSV)</button>
-            <button type="button" class="btn-save" style="background:#334155;" onclick="exportarLogsCsv()"><i class="fas fa-file-csv"></i> Auditoria (CSV)</button>
-            <button type="button" class="btn-save" style="background:#334155;" onclick="exportarConfigJson()"><i class="fas fa-file-code"></i> Dados da igreja (JSON)</button>
+            <button type="button" class="btn-save" style="background:#0e5285;" onclick="exportarUsuariosCsv()"><i class="fas fa-file-csv"></i> Usuários (CSV)</button>
+            <button type="button" class="btn-save" style="background:#0e5285;" onclick="exportarLogsCsv()"><i class="fas fa-file-csv"></i> Auditoria (CSV)</button>
+            <button type="button" class="btn-save" style="background:#0e5285;" onclick="exportarConfigJson()"><i class="fas fa-file-code"></i> Dados da igreja (JSON)</button>
           </div>
         </div>
       </div>
@@ -1684,14 +1685,14 @@
     <div id="pixPlanoModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; padding:16px; align-items:center; justify-content:center;">
       <div style="background:#fff; border-radius:14px; max-width:430px; width:100%; padding:22px; position:relative; max-height:92vh; overflow-y:auto;">
         <button onclick="fecharPixPlano()" aria-label="Fechar" style="position:absolute; top:10px; right:12px; border:none; background:none; font-size:1.25rem; cursor:pointer; color:#555;"><i class="fas fa-xmark"></i></button>
-        <h4 style="margin:0 0 6px; color:#000;">Pagamento via PIX</h4>
+        <h4 style="margin:0 0 6px; color:#0a1f33;">Pagamento via PIX</h4>
         <p style="font-size:0.85rem; color:#555; margin:0 0 14px;">Escaneie o QR Code ou copie o código e pague no app do seu banco. O acesso é liberado automaticamente após a confirmação.</p>
         <div id="pixPlanoQr" style="display:flex; justify-content:center; margin-bottom:12px;"></div>
         <input type="text" id="pixPlanoCodigo" readonly placeholder="Gerando código..."
           style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:0.78rem; color:#333;">
         <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
           <button onclick="copiarPixPlano()" class="btn-save" style="flex:1 1 160px;"><i class="fas fa-copy"></i> Copiar código</button>
-          <a id="pixPlanoLink" href="#" target="_blank" rel="noopener" class="btn-save" style="flex:1 1 160px; text-align:center; text-decoration:none; background:#334155; box-sizing:border-box;">Abrir no banco</a>
+          <a id="pixPlanoLink" href="#" target="_blank" rel="noopener" class="btn-save" style="flex:1 1 160px; text-align:center; text-decoration:none; background:#0e5285; box-sizing:border-box;">Abrir no banco</a>
         </div>
         <button onclick="atualizarAssinatura()" class="btn-save" style="width:100%; margin-top:10px; background:#0b5ed7;"><i class="fas fa-rotate"></i> Já paguei / atualizar</button>
         <div id="pixPlanoStatus" style="font-size:0.85rem; margin-top:10px;"></div>

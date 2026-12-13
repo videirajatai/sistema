@@ -49,7 +49,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Sistema Videira">
     <meta name="apple-mobile-web-app-title" content="Sistema Videira">
-    <meta name="theme-color" content="#0f172a"> 
+    <meta name="theme-color" content="#0a3d66"> 
     <link rel="manifest" href="manifest.json">
 
     <!-- Open Graph / preview de link (WhatsApp, redes sociais) -->
@@ -92,10 +92,10 @@
         }
 
         .logo { width: 100px; height: auto; margin-bottom: 15px; }
-        h2 { color: var(--primary, #600018); font-size: 22px; margin-bottom: 6px; font-weight: 700; }
+        h2 { color: var(--primary, #0a3d66); font-size: 22px; margin-bottom: 6px; font-weight: 700; }
         p.subtitulo { color: var(--text-light, #718096); font-size: 14px; margin-bottom: 35px; }
         .legal-links { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 18px; }
-        .legal-links a { color: #600018; text-decoration: none; font-weight: 600; }
+        .legal-links a { color: #0a3d66; text-decoration: none; font-weight: 600; }
         .legal-links a:hover { text-decoration: underline; }
 
         .input-group { margin-bottom: 20px; text-align: left; }
@@ -107,22 +107,22 @@
             box-sizing: border-box;
         }
         input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="tel"]:focus { 
-            border-color: var(--primary, #600018); background-color: #ffffff; 
+            border-color: var(--primary, #0a3d66); background-color: #ffffff; 
         }
 
         button {
-            width: 100%; padding: 16px; margin-top: 10px; background-color: var(--primary, #600018); color: #ffffff;
+            width: 100%; padding: 16px; margin-top: 10px; background-color: var(--primary, #0a3d66); color: #ffffff;
             border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s;
             box-sizing: border-box;
         }
-        button:hover { background-color: #4a0012; transform: translateY(-1px); }
+        button:hover { background-color: #062a47; transform: translateY(-1px); }
         button:disabled { background-color: #a0aec0; cursor: not-allowed; }
         
-        .btn-secondary { background-color: #ffffff; color: var(--primary, #600018); border: 2px solid var(--primary, #600018); }
-        .btn-secondary:hover { background-color: #fdf5f6; transform: translateY(0); }
+        .btn-secondary { background-color: #ffffff; color: var(--primary, #0a3d66); border: 2px solid var(--primary, #0a3d66); }
+        .btn-secondary:hover { background-color: #eef3f8; transform: translateY(0); }
 
-        .btn-link { background: none; border: none; color: var(--primary, #600018); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 5px; margin-top: 10px; width: 100%; }
-        .btn-link:hover { color: #4a0012; }
+        .btn-link { background: none; border: none; color: var(--primary, #0a3d66); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 5px; margin-top: 10px; width: 100%; }
+        .btn-link:hover { color: #062a47; }
 
         .mensagem-erro { color: var(--danger-text, #e53e3e); font-size: 14px; margin-top: 20px; display: none; font-weight: 500; background: #fff5f5; padding: 10px; border-radius: 8px; border: 1px solid #fed7d7; }
 
@@ -141,6 +141,7 @@
         .bloco.ativo { display: block; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
+    <link rel="stylesheet" href="theme.css">
 </head>
 <body>
 

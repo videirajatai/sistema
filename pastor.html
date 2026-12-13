@@ -19,6 +19,7 @@
     <script src="js/ui.js"></script>
     <script src="js/acesso.js"></script>
     <script src="js/biblia.js"></script>
+    <script src="js/biblia-marcacoes.js"></script>
     <script src="js/upload.js"></script>
     <script src="js/push.js"></script>
     <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -28,21 +29,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Sistema Videira">
     <meta name="apple-mobile-web-app-title" content="Sistema Videira">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0a3d66">
     <link rel="manifest" href="manifest.json">
 
     <style>
         :root {
-            --primary: #600018;
+            --primary: #0a3d66;
             --primary-light: #7a0020;
-            --accent: #b58900;
-            --ouro-videira: #D4AF37;
+            --accent: #3fae9f;
+            --ouro-videira: #0a3d66;
             --ouro-escuro: #b5952f;
             --success-text: #0f5132;
             --success-bg: #d1e7dd;
             --danger-text: #991b1b;
             --card-bg: #ffffff;
-            --text-main: #1e293b;
+            --text-main: #24384c;
             --text-light: #64748b;
             --border-color: #e2e8f0;
             --input-bg: #f8fafc;
@@ -59,7 +60,7 @@
         .nav-menu { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
         .nav-btn { flex: 1 1 80px; min-width: 70px; padding: 10px 4px; border: none; border-radius: 12px; background: white; color: var(--text-light); font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.03); font-size: 0.65rem; }
         .nav-btn i { font-size: 1.1rem; }
-        .nav-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(128, 0, 32, 0.3); }
+        .nav-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(10, 61, 102, 0.3); }
 
         .member-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
         @media (min-width: 600px) { .member-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); } }
@@ -67,9 +68,9 @@
         .card-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
         .card-name { font-size: 0.95rem; font-weight: 700; margin: 0; }
         .cat-badge { font-size: 0.6rem; padding: 2px 6px; border-radius: 6px; background: #eee; color: #555; font-weight: bold; border: 1px solid transparent; white-space: nowrap; }
-        .cat-badge.Líder { background: rgba(212, 175, 55, 0.15); color: #b58900; border-color: #D4AF37; }
-        .cat-badge.Pastor { background: rgba(128, 0, 32, 0.1); color: #800020; border-color: #800020; }
-        .cat-badge.Discipulador { background: rgba(0, 86, 179, 0.1); color: #0056b3; border-color: #0056b3; }
+        .cat-badge.Líder { background: rgba(63, 174, 159, 0.15); color: #3fae9f; border-color: #3fae9f; }
+        .cat-badge.Pastor { background: rgba(10, 61, 102, 0.1); color: #0a3d66; border-color: #0a3d66; }
+        .cat-badge.Discipulador { background: rgba(0, 86, 179, 0.1); color: #0e5285; border-color: #0e5285; }
         .card-info { font-size: 0.7rem; color: var(--text-light); display: flex; align-items: center; gap: 4px; }
         .status-row { display: flex; gap: 3px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
         .status-pill { font-size: 0.6rem; padding: 2px 6px; border-radius: 6px; background: #f0f0f0; color: #999; font-weight: 600; white-space: nowrap; }
@@ -151,7 +152,7 @@
             margin-top: 8px;
             width: 100%;
             justify-content: space-between;
-            border-top: 1px solid rgba(128, 0, 32, 0.1);
+            border-top: 1px solid rgba(10, 61, 102, 0.1);
             padding-top: 8px;
         }
       
@@ -208,9 +209,9 @@
         .versao-selector-btn { background: white; border: 1px solid #cbd5e1; border-radius: 8px; height: 42px; padding: 0 12px; box-sizing: border-box; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 6px; cursor: pointer; width: 80px; justify-content: center; white-space: nowrap; margin: 0; }
         .biblia-controles select { flex: 1; min-width: 0; height: 42px; padding: 0 8px; margin: 0; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; font-family: 'Inter', sans-serif; background: white; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
         .biblia-floating-nav { position: absolute; bottom: 90px; right: 20px; display: flex; flex-direction: column-reverse; gap: 10px; z-index: 15; }
-        .nav-capitulo-btn { background: rgba(96, 0, 24, 0.7); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); color: white; border: none; border-radius: 40px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.15); cursor: pointer; transition: all 0.2s ease; opacity: 0.7; }
+        .nav-capitulo-btn { background: rgba(10, 61, 102, 0.7); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); color: white; border: none; border-radius: 40px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.15); cursor: pointer; transition: all 0.2s ease; opacity: 0.7; }
         .nav-capitulo-btn:active { opacity: 1; background: var(--primary); transform: scale(1.05); }
-        .biblia-texto-area { padding: 25px 20px; overflow-y: auto; flex: 1; line-height: 1.8; font-size: 1rem; color: #334155; position: relative; }
+        .biblia-texto-area { padding: 25px 20px; overflow-y: auto; flex: 1; line-height: 1.8; font-size: 1rem; color: #24384c; position: relative; }
         .biblia-placeholder { text-align: center; color: #94a3b8; font-style: italic; margin-top: 50px; }
 
         /* Modal de seleção de versão */
@@ -991,9 +992,9 @@
             let rawDate = a[0] || ''; let dataF = rawDate;
             if (rawDate.includes('-')) { const [y, m, d] = rawDate.split('-'); dataF = `${d}/${m}/${y}`; }
             let bgColor = '#555', textColor = 'white';
-            if (a[4] === 'RADICAIS LIVRES') bgColor = '#0056b3';
-            else if (a[4] === 'GOOGLE AGENDA') { bgColor = '#600018'; textColor = 'white'; }
-            else if (a[4] === 'RADICAIS KIDS') bgColor = '#b58900';
+            if (a[4] === 'RADICAIS LIVRES') bgColor = '#0e5285';
+            else if (a[4] === 'GOOGLE AGENDA') { bgColor = '#0a3d66'; textColor = 'white'; }
+            else if (a[4] === 'RADICAIS KIDS') bgColor = '#3fae9f';
             let corTipo = (a[3] === 'Pago') ? '#dc3545' : 'var(--success-text)';
             div.innerHTML += `
             <div class="member-card">
@@ -1033,7 +1034,7 @@
             <div class="member-card">
                 <div class="card-header">
                     <h4 class="card-name"><i class="far fa-calendar-alt"></i> ${dataF}</h4>
-                    <span class="cat-badge" style="background:#0f172a; color:white;">AGENDA</span>
+                    <span class="cat-badge" style="background:#0a3d66; color:white;">AGENDA</span>
                 </div>
                 <div style="font-weight:700;">${escaparHTML(a.titulo || '')}</div>
                 <div style="color:#666;">${escaparHTML(a.descricao || '')}</div>
@@ -1285,7 +1286,7 @@
                     ${ev.foto_url ? `<img src="${escaparHTML(ev.foto_url)}" style="width:100%; height:160px; object-fit:cover; border-radius:12px; margin-bottom:8px;" onerror="this.style.display='none'">` : ''}
                     <div class="card-header">
                         <h4 class="card-name">${escaparHTML(ev.nome)}</h4>
-                        <span class="cat-badge" style="background:rgba(212,175,55,0.15); color:#b58900; border-color:#D4AF37; text-transform:uppercase;">${escaparHTML(ev.tipo || 'Evento')}</span>
+                        <span class="cat-badge" style="background:rgba(63,174,159,0.15); color:#3fae9f; border-color:#3fae9f; text-transform:uppercase;">${escaparHTML(ev.tipo || 'Evento')}</span>
                     </div>
                     <div class="card-info"><i class="fas fa-calendar-day"></i> ${formatarDataBR(ev.data_evento)} ${ev.hora_evento ? '• ' + escaparHTML(ev.hora_evento) : ''}</div>
                     ${ev.local ? `<div class="card-info"><i class="fas fa-map-marker-alt"></i> ${escaparHTML(ev.local)}</div>` : ''}
@@ -1508,7 +1509,7 @@
                         ${comprovante ? `<div class="card-info"><i class="fas fa-receipt"></i> <a href="${comprovante}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">Ver comprovante</a></div>` : ''}
                         <div class="card-actions">
                             <button class="btn-card" style="color:var(--success-text);" onclick="alterarStatusInscricao('${i.id}','confirmada')">Confirmar</button>
-                            <button class="btn-card" style="color:#b58900;" onclick="alterarStatusInscricao('${i.id}','pendente')">Pendente</button>
+                            <button class="btn-card" style="color:#3fae9f;" onclick="alterarStatusInscricao('${i.id}','pendente')">Pendente</button>
                             <button class="btn-card" style="color:var(--danger-text);" onclick="alterarStatusInscricao('${i.id}','cancelada')">Cancelar</button>
                             <button class="btn-card" style="color:var(--danger-text);" onclick="excluirInscricao('${i.id}')"><i class="fas fa-trash"></i></button>
                         </div>
@@ -2056,14 +2057,14 @@
         <style>
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body { font-family: 'Segoe UI', Arial, sans-serif; margin: 24px; color: #222; }
-            .marca { display:flex; align-items:center; gap:14px; background: linear-gradient(90deg,#6A1B9A 0%,#1565C0 100%); color:#fff; padding:14px 18px; border-radius:10px; margin-bottom:18px; }
+            .marca { display:flex; align-items:center; gap:14px; background: linear-gradient(90deg,#0a3d66 0%,#0e5285 100%); color:#fff; padding:14px 18px; border-radius:10px; margin-bottom:18px; }
             .marca img { height:56px; width:auto; }
             .marca-nome { font-size:20px; font-weight:800; letter-spacing:.5px; }
             .marca-dados { font-size:12px; opacity:.95; margin-top:3px; }
-            .titulo { color:#6A1B9A; font-size:22px; font-weight:800; margin:0 0 4px; }
+            .titulo { color:#0a3d66; font-size:22px; font-weight:800; margin:0 0 4px; }
             .emissao { color:#777; font-size:12px; margin:0 0 18px; }
             .table-clean { width:100%; border-collapse:collapse; }
-            .table-clean th { background:#6A1B9A; color:#fff; padding:10px 8px; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+            .table-clean th { background:#0a3d66; color:#fff; padding:10px 8px; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
             .table-clean td { padding:8px; border-bottom:1px solid #e9ecef; font-size:13px; }
             .table-clean tr:nth-child(even) td { background:#E3F2FD; }
             .footer { margin-top:25px; text-align:center; font-size:11px; color:#999; border-top:1px solid #eee; padding-top:15px; }
@@ -2150,7 +2151,7 @@
                 display: flex;
                 align-items: center;
                 gap: 14px;
-                background: linear-gradient(90deg, #6A1B9A 0%, #1565C0 100%);
+                background: linear-gradient(90deg, #0a3d66 0%, #0e5285 100%);
                 color: #fff;
                 padding: 14px 18px;
                 border-radius: 10px;
@@ -2163,13 +2164,13 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                border-bottom: 3px solid #1565C0;
+                border-bottom: 3px solid #0e5285;
                 padding-bottom: 15px;
                 margin-bottom: 25px;
             }
             .header img { max-height: 70px; }
             .header h1 {
-                color: #6A1B9A;
+                color: #0a3d66;
                 font-size: 26px;
                 font-weight: 800;
                 letter-spacing: 1px;
@@ -2180,8 +2181,8 @@
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: 1px;
-                color: #6A1B9A;
-                border-left: 4px solid #6A1B9A;
+                color: #0a3d66;
+                border-left: 4px solid #0a3d66;
                 padding-left: 8px;
                 margin-bottom: 10px;
             }
@@ -2194,7 +2195,7 @@
             .info-item {
                 background: #f8f9fa;
                 border: 1px solid #e9ecef;
-                border-left: 3px solid #1565C0;
+                border-left: 3px solid #0e5285;
                 border-radius: 6px;
                 padding: 7px 12px;
                 min-width: 0;
@@ -2202,7 +2203,7 @@
             .info-item.full { grid-column: 1 / -1; }
             .info-item.destaque {
                 background: #EDE7F6;
-                border-left-color: #6A1B9A;
+                border-left-color: #0a3d66;
             }
             .info-item .rotulo {
                 display: block;
@@ -2210,14 +2211,14 @@
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: .6px;
-                color: #6A1B9A;
+                color: #0a3d66;
                 margin-bottom: 1px;
             }
             .info-item .valor {
                 display: block;
                 font-size: 13.5px;
                 font-weight: 600;
-                color: #1e293b;
+                color: #0a1f33;
                 line-height: 1.35;
                 word-break: break-word;
             }
@@ -2230,7 +2231,7 @@
                 display: block;
                 font-size: 12.5px;
                 font-weight: 700;
-                color: #1565C0;
+                color: #0e5285;
                 margin-top: 2px;
             }
             table {
@@ -2240,7 +2241,7 @@
                 font-size: 13px;
             }
             th {
-                background: #6A1B9A;
+                background: #0a3d66;
                 color: #fff;
                 padding: 10px 8px;
                 text-align: left;
@@ -2276,6 +2277,9 @@
                 body { padding: 0; }
             }
         </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="css/biblia-marcacoes.css">
+
     </head>
     <body>`;
 
@@ -2343,7 +2347,7 @@
                 </div>
             </div>
 
-            <h3 style="margin: 15px 0 10px; color: #6A1B9A;">Lista de Membros (${membros.length})</h3>
+            <h3 style="margin: 15px 0 10px; color: #0a3d66;">Lista de Membros (${membros.length})</h3>
             <table>
                 <thead>
                     <tr>
@@ -2691,12 +2695,14 @@
         document.getElementById('painel-biblia').classList.add('aberto');
         document.getElementById('biblia-overlay').style.display = 'block';
         setTimeout(() => document.getElementById('biblia-overlay').style.opacity = '1', 10);
+        if (typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.init();
         if (typeof Biblia !== 'undefined') {
             if (!Biblia.bibliaCarregada) await Biblia.inicializar();
             registrarLogAcao(`Abriu a bíblia`);
             versaoSelecionada = Biblia.getVersaoAtiva();
             document.getElementById('versaoSiglaAtual').innerText = siglasVersoes[versaoSelecionada] || versaoSelecionada;
         }
+        if (typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.sincronizar();
     }
 
     function fecharBiblia() {
@@ -3244,7 +3250,10 @@
     <div id="painel-biblia" class="biblia-offcanvas">
         <div class="biblia-header">
             <div class="biblia-titulo-area"><i class="fas fa-bible" style="font-size: 1.2rem;"></i><h2>Bíblia</h2></div>
-            <button class="btn-fechar-biblia" onclick="fecharBiblia()"><i class="fas fa-times"></i></button>
+            <div class="biblia-header-acoes">
+                <button class="biblia-tool" type="button" onclick="BibliaMarcacoes.abrirLista()" title="Minhas marcas" aria-label="Minhas marcas"><i class="fas fa-bookmark"></i></button>
+                <button class="btn-fechar-biblia" onclick="fecharBiblia()"><i class="fas fa-times"></i></button>
+            </div>
         </div>
         <div class="biblia-controles">
             <button class="versao-selector-btn" id="btnSeletorVersao" onclick="abrirModalVersao()">

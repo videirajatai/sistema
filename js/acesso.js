@@ -95,18 +95,18 @@
     div.innerHTML =
       '<div style="width:100%;max-width:560px;background:#111c33;border:1px solid #24324f;' +
       'border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
-        '<i class="fas fa-heart" style="font-size:2.4rem;color:#D4AF37;"></i>' +
+        '<i class="fas fa-heart" style="font-size:2.4rem;color:#3fae9f;"></i>' +
         '<h2 style="margin:10px 0 6px;font-size:1.4rem;color:#fff;">Gostou do sistema?</h2>' +
         '<p style="margin:0 0 10px;color:#cbd5e1;font-size:0.95rem;line-height:1.5;">' +
           (vencido ? 'O acesso da sua igreja venceu.' : 'O período de teste da sua igreja terminou.') +
           ' Este sistema foi planejado para a Videira e ajuda no dia a dia das células, dos membros e dos relatórios.' +
         '</p>' +
-        '<p style="margin:0 0 16px;color:#D4AF37;font-size:0.95rem;font-weight:700;">' +
+        '<p style="margin:0 0 16px;color:#3fae9f;font-size:0.95rem;font-weight:700;">' +
           'No plano anual você garante 12 meses de acesso com desconto.' +
         '</p>' +
         '<div style="display:flex;flex-direction:column;gap:10px;">' +
           '<button type="button" id="acessoPagarCartao" style="padding:14px;border:none;border-radius:10px;' +
-            'background:#600018;color:#fff;font-weight:700;font-size:0.98rem;cursor:pointer;">' +
+            'background:#0a3d66;color:#fff;font-weight:700;font-size:0.98rem;cursor:pointer;">' +
             '<i class="fas fa-credit-card"></i> ' + escapar(rotuloMensal) + '</button>' +
           '<button type="button" id="acessoPagarPix" style="padding:14px;border:none;border-radius:10px;' +
             'background:#14532d;color:#fff;font-weight:700;font-size:0.98rem;cursor:pointer;">' +
@@ -181,18 +181,18 @@
       ? '<img alt="QR Code PIX" style="width:210px;height:210px;background:#fff;border-radius:10px;padding:8px;" src="data:image/png;base64,' + escapar(d.qr_code_base64) + '">'
       : '<div style="color:#94a3b8;font-size:0.85rem;">QR Code indisponível, use o código abaixo.</div>';
     const link = d.ticket_url
-      ? '<a href="' + escapar(d.ticket_url) + '" target="_blank" rel="noopener" style="color:#D4AF37;font-size:0.85rem;">Abrir no Mercado Pago</a>'
+      ? '<a href="' + escapar(d.ticket_url) + '" target="_blank" rel="noopener" style="color:#3fae9f;font-size:0.85rem;">Abrir no Mercado Pago</a>'
       : '';
 
     modal.innerHTML =
       '<div style="width:100%;max-width:420px;background:#fff;color:#1f2937;border-radius:16px;padding:22px;text-align:center;">' +
-        '<h3 style="margin:0 0 6px;color:#600018;">Pague com PIX</h3>' +
+        '<h3 style="margin:0 0 6px;color:#0a3d66;">Pague com PIX</h3>' +
         '<p style="margin:0 0 14px;color:#6b7280;font-size:0.85rem;">Escaneie o QR Code ou copie o código. A liberação é automática após o pagamento.</p>' +
         '<div style="display:flex;justify-content:center;margin-bottom:12px;">' + qrHtml + '</div>' +
         '<textarea id="acessoPixCodigo" readonly style="width:100%;height:64px;font-size:0.72rem;border:1px solid #d1d5db;border-radius:8px;padding:8px;resize:none;box-sizing:border-box;">' + escapar(d.qr_code || '') + '</textarea>' +
         '<div style="display:flex;gap:8px;margin-top:10px;">' +
-          '<button type="button" id="acessoPixCopiar" style="flex:1;padding:11px;border:none;border-radius:8px;background:#600018;color:#fff;font-weight:700;cursor:pointer;">Copiar código</button>' +
-          '<button type="button" id="acessoPixVerificar" style="flex:1;padding:11px;border:1px solid #600018;border-radius:8px;background:#fff;color:#600018;font-weight:700;cursor:pointer;">Já paguei</button>' +
+          '<button type="button" id="acessoPixCopiar" style="flex:1;padding:11px;border:none;border-radius:8px;background:#0a3d66;color:#fff;font-weight:700;cursor:pointer;">Copiar código</button>' +
+          '<button type="button" id="acessoPixVerificar" style="flex:1;padding:11px;border:1px solid #0a3d66;border-radius:8px;background:#fff;color:#0a3d66;font-weight:700;cursor:pointer;">Já paguei</button>' +
         '</div>' +
         (link ? '<div style="margin-top:10px;">' + link + '</div>' : '') +
         '<button type="button" id="acessoPixFechar" style="margin-top:14px;background:none;border:none;color:#6b7280;font-size:0.85rem;text-decoration:underline;cursor:pointer;">Fechar</button>' +
