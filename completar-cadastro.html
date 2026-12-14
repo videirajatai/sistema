@@ -165,7 +165,7 @@
             select.innerHTML = '<option value="">Selecione...</option>';
             superiores.forEach(s => {
                 const selected = (s.id === superiorIdAtual) ? 'selected' : '';
-                select.innerHTML += `<option value="${s.id}" ${selected}>${s.nome || s.usuario} (${s.categoria})</option>`;
+                select.innerHTML += `<option value="${s.id}" ${selected}>${escSeguro(s.nome || s.usuario)} (${escSeguro(s.categoria)})</option>`;
             });
         }
 

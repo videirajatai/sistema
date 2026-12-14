@@ -135,6 +135,7 @@
   <body>
     <script>
      (async () => {
+    if (!garantirSupabase()) return;
     const supabaseTemp = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: { user } } = await supabaseTemp.auth.getUser();
     if (!user) { window.location.href = "index.html"; return; }
@@ -571,7 +572,20 @@
     </div>
 
     <script>
+      if (!garantirSupabase()) throw new Error('Supabase indisponivel');
       const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Resolve (uma vez) a igreja do admin logado para escopar escritas
+      // explicitamente, somando defesa em profundidade a RLS do banco.
+      let _igrejaAdminId = null;
+      async function igrejaAtualAdmin() {
+         if (_igrejaAdminId) return _igrejaAdminId;
+         try {
+            const { data } = await supabaseClient.rpc('minha_igreja');
+            if (data) _igrejaAdminId = data;
+         } catch (e) { /* ignora */ }
+         return _igrejaAdminId;
+      }
 
       function normalizarCategoria(cat) {
           return (cat || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -863,6 +877,7 @@
          if (btn) btn.disabled = true;
          if (status) status.innerHTML = '<span style="color:#999;">Criando assinatura no Mercado Pago...</span>';
          try {
+            if (window.Acesso && Acesso.travarPagamento) Acesso.travarPagamento('cartao', 60000);
             const { data, error } = await supabaseClient.functions.invoke('mp-criar-assinatura', { body: {} });
             if (error) throw new Error(await mensagemErroFuncao(error, 'Falha ao criar a assinatura.'));
             if (!data || !data.init_point) throw new Error((data && data.mensagem) || 'Resposta inválida do servidor.');
@@ -882,7 +897,7 @@
          const qr = document.getElementById('pixPlanoQr');
          if (qr) {
             qr.innerHTML = d.qr_code_base64
-               ? '<img alt="QR Code PIX" style="width:200px; height:200px;" src="data:image/png;base64,' + d.qr_code_base64 + '">'
+               ? '<img alt="QR Code PIX" style="width:200px; height:200px;" src="data:image/png;base64,' + escSeguro(d.qr_code_base64) + '">'
                : '<div style="font-size:0.8rem; color:#999;">QR Code indisponível, use o código abaixo.</div>';
          }
          const cod = document.getElementById('pixPlanoCodigo');
@@ -907,6 +922,7 @@
          if (btn) btn.disabled = true;
          if (status) status.innerHTML = '<span style="color:#999;">Gerando o PIX...</span>';
          try {
+            if (window.Acesso && Acesso.travarPagamento) Acesso.travarPagamento('pix', 60000);
             const { data, error } = await supabaseClient.functions.invoke('mp-criar-pix-anual', { body: {} });
             if (error) throw new Error(await mensagemErroFuncao(error, 'Falha ao gerar o PIX.'));
             if (!data || !data.qr_code) throw new Error((data && data.mensagem) || 'Resposta inválida do servidor.');
@@ -1202,10 +1218,13 @@
 
       async function toggleNotificacao(chave, ativo) {
          try {
-            const { error } = await supabaseClient
+            const igId = await igrejaAtualAdmin();
+            let q = supabaseClient
                .from('push_config')
                .update({ ativo: ativo, atualizado_em: new Date().toISOString() })
                .eq('chave', chave);
+            if (igId) q = q.eq('igreja_id', igId);
+            const { error } = await q;
             if (error) throw error;
             registrarLogAcao(`${ativo ? 'Ativou' : 'Desativou'} a notificação: ${NOTIF_LABELS[chave] || chave}`);
          } catch(e) {
@@ -1444,14 +1463,14 @@
         superiores.forEach(u => {
             const nomeExibido = u.nome || u.usuario || 'Sem nome';
             const selectedAttr = (idSuperiorAtual && u.id === idSuperiorAtual) ? ' selected' : '';
-            selSuperior.innerHTML += `<option value="${u.id}"${selectedAttr}>${nomeExibido} (${u.categoria})</option>`;
+            selSuperior.innerHTML += `<option value="${u.id}"${selectedAttr}>${escSeguro(nomeExibido)} (${escSeguro(u.categoria)})</option>`;
         });
     
         // Células
         const selCelula = document.getElementById('cadCelula');
         selCelula.innerHTML = '<option value="">Nenhuma</option>';
         dadosCelulas.forEach(c => {
-            selCelula.innerHTML += `<option value="${c.id}">${c.nome}</option>`;
+            selCelula.innerHTML += `<option value="${c.id}">${escSeguro(c.nome)}</option>`;
         });
     }
 
@@ -1554,6 +1573,8 @@
         } else {
             // CRIAÇÃO DE NOVO USUÁRIO
             d.token_convite = crypto.randomUUID();
+            const igId = await igrejaAtualAdmin();
+            if (igId) d.igreja_id = igId;
             resultado = await supabaseClient.from('pessoas').insert([d]).select();
             if (resultado.error) throw resultado.error;
             registrarLogAcao(`Criou novo usuário: ${d.usuario}`);
@@ -1595,7 +1616,10 @@
       async function limparLogs() {
          if(!(await UI.confirmar("ATENÇÃO: Deseja apagar todo o histórico de logs? Esta ação não pode ser desfeita.", { titulo: 'Limpar histórico', textoOk: 'Apagar tudo', perigo: true }))) return;
          try {
-             const { error } = await supabaseClient.from('logs').delete().not('datahora', 'is', null);
+             const igId = await igrejaAtualAdmin();
+             let q = supabaseClient.from('logs').delete().not('datahora', 'is', null);
+             if (igId) q = q.eq('igreja_id', igId);
+             const { error } = await q;
              if (error) throw error;
              registrarLogAcao("Limpou o histórico de logs do sistema.");
              UI.toast("Logs apagados com sucesso!", { tipo: 'sucesso' });
@@ -1638,12 +1662,15 @@
         const usuarioLog = sessionStorage.getItem('loginDigitado') || 'Desconhecido';
         const dataHoraAtual = new Date().toISOString(); // <-- PADRÃO ISO (ordenável)
         try {
-            await supabaseClient.from('logs').insert([{ 
+            const igId = await igrejaAtualAdmin();
+            const { error } = await supabaseClient.from('logs').insert([{ 
                 datahora: dataHoraAtual, 
                 usuario: usuarioLog, 
                 nomelider: nomeReal, 
-                acao: acaoRealizada 
+                acao: acaoRealizada,
+                igreja_id: igId || undefined
             }]);
+            if (error) throw error;
         } catch (e) { 
             console.error("Erro ao salvar o log:", e); 
         }

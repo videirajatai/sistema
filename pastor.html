@@ -271,6 +271,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     // ========== CONFIGURAÇÃO ==========
+    if (!garantirSupabase()) throw new Error('Supabase indisponivel');
     const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
     const API_URL = sessionStorage.getItem('urlApi');
 
@@ -328,12 +329,15 @@
 
     async function registrarLogAcao(acao) {
         try {
-            await supabaseClient.from('logs').insert([{
+            const igId = await resolverIgrejaAtual(supabaseClient);
+            const { error } = await supabaseClient.from('logs').insert([{
                 datahora: new Date().toISOString(), // <-- padrão ISO (ordenável)
                 usuario: sessionStorage.getItem('loginDigitado'),
                 nomelider: sessionStorage.getItem('usuarioLogado'),
-                acao
+                acao,
+                igreja_id: igId || undefined
             }]);
+            if (error) throw error;
         } catch (e) {
             console.error("Erro ao registrar log:", e);
         }
@@ -342,7 +346,7 @@
     async function fetchGoogle(action, payload = {}) {
         payload.usuarioAtivo = sessionStorage.getItem('usuarioLogado');
         try {
-            let res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
+            let res = await (window.fetchComTimeout ? fetchComTimeout(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) }, 12000) : fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) }));
             let json = await res.json();
             if (json.status === "sucesso") return json.dados || json.mensagem;
         } catch (e) {}
@@ -462,9 +466,9 @@
             let btnZap = tel.length > 8 ? `<a href="https://wa.me/55${tel}" target="_blank" class="btn-card btn-zap"><i class="fab fa-whatsapp"></i></a>` : `<button disabled class="btn-card" style="opacity:0.3;">Sem nº</button>`;
             let nasc = m[10] ? `<span style="color:#999; font-size:0.7rem;"><i class="fas fa-birthday-cake"></i> ${fmtData(m[10])}</span>` : '';
             grid.innerHTML += `
-                <div class="member-card" data-nome="${m[1].toLowerCase()}" data-celula="${m[3].toLowerCase()}" data-categoria="${m[2].toLowerCase()}" data-tags="${[m[6],m[7],m[8],m[9],m[11],m[12]].map(v=>v==='Sim'?1:0).join(',')}">
-                    <div class="card-header"><h4 class="card-name">${m[1]}</h4><span class="cat-badge ${m[2]}">${m[2]}</span></div>
-                    <div class="card-info"><i class="fas fa-users"></i> ${m[3]} ${nasc}</div>
+                <div class="member-card" data-nome="${escaparHTML(m[1].toLowerCase())}" data-celula="${escaparHTML(m[3].toLowerCase())}" data-categoria="${escaparHTML(m[2].toLowerCase())}" data-tags="${[m[6],m[7],m[8],m[9],m[11],m[12]].map(v=>v==='Sim'?1:0).join(',')}">
+                    <div class="card-header"><h4 class="card-name">${escaparHTML(m[1])}</h4><span class="cat-badge ${m[2]}">${escaparHTML(m[2])}</span></div>
+                    <div class="card-info"><i class="fas fa-users"></i> ${escaparHTML(m[3])} ${nasc}</div>
                     <div class="status-row">
                         <span class="status-pill ${check(m[6])}">Batismo</span>
                         <span class="status-pill ${check(m[7])}">Cursão</span>
@@ -537,12 +541,12 @@
         const selCel = document.getElementById('selectCelulas');
         if (selCel) {
             selCel.innerHTML = '<option value="">Selecione uma célula</option>';
-            dadosCelulas.forEach(c => selCel.innerHTML += `<option value="${c[0]}">${c[1]}</option>`);
+            dadosCelulas.forEach(c => selCel.innerHTML += `<option value="${c[0]}">${escaparHTML(c[1])}</option>`);
         }
         const filtroCelula = document.getElementById('filtroCelula');
         if (filtroCelula) {
             filtroCelula.innerHTML = '<option value="">Todas as Células</option>';
-            dadosCelulas.forEach(c => filtroCelula.innerHTML += `<option value="${c[0]}">${c[1]}</option>`);
+            dadosCelulas.forEach(c => filtroCelula.innerHTML += `<option value="${c[0]}">${escaparHTML(c[1])}</option>`);
         }
     }
 
@@ -550,7 +554,7 @@
         const sel = document.getElementById('editCelulaLider');
         if (sel) {
             sel.innerHTML = '<option value="">Selecione...</option>';
-            dadosMembros.filter(m => ['Líder', 'Pastor', 'Discipulador'].includes(m[2])).forEach(m => sel.innerHTML += `<option value="${m[0]}">${m[1]}</option>`);
+            dadosMembros.filter(m => ['Líder', 'Pastor', 'Discipulador'].includes(m[2])).forEach(m => sel.innerHTML += `<option value="${m[0]}">${escaparHTML(m[1])}</option>`);
         }
     }
 
@@ -565,7 +569,7 @@
             filtroLider.innerHTML = '<option value="">Todos os Líderes</option>';
             lideresUnicos.forEach(id => {
                 const nome = mapaNomes[id] || 'Não identificado';
-                filtroLider.innerHTML += `<option value="${id}">${nome}</option>`;
+                filtroLider.innerHTML += `<option value="${id}">${escaparHTML(nome)}</option>`;
             });
         }
         if (filtroSupervisor) {
@@ -573,7 +577,7 @@
             filtroSupervisor.innerHTML = '<option value="">Todos os Supervisores</option>';
             supervisoresUnicos.forEach(id => {
                 const nome = mapaNomes[id] || 'Não identificado';
-                filtroSupervisor.innerHTML += `<option value="${id}">${nome}</option>`;
+                filtroSupervisor.innerHTML += `<option value="${id}">${escaparHTML(nome)}</option>`;
             });      
         }
         window.celulasRedeCompleta = celulas;
@@ -633,7 +637,7 @@
         if (membros) {
             membros.forEach(m => {
                 const selected = (m.id === cel[7]) ? 'selected' : '';
-                selectAnfitriao.innerHTML += `<option value="${m.id}" ${selected}>${m.nome}</option>`;
+                selectAnfitriao.innerHTML += `<option value="${m.id}" ${selected}>${escaparHTML(m.nome)}</option>`;
             });
         }
         
@@ -684,7 +688,7 @@
                 const anfitriaoAtual = cel[7] || null; // posição 7 = anfitriao_user_id
                 membros.forEach(m => {
                     const selected = (m.id === anfitriaoAtual) ? 'selected' : '';
-                    selectAnfitriao.innerHTML += `<option value="${m.id}" ${selected}>${m.nome}</option>`;
+                    selectAnfitriao.innerHTML += `<option value="${m.id}" ${selected}>${escaparHTML(m.nome)}</option>`;
                 });
             }
         }
@@ -700,6 +704,7 @@
     }
 
     async function exportarListaCelulasPDF() {
+            if (!(window.jspdf && window.jspdf.jsPDF)) { UI.toast("Biblioteca de PDF nao carregou. Verifique a internet e tente novamente.", { tipo: "erro" }); return; }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
             const P = window.VideiraPDF;
@@ -751,8 +756,8 @@
         document.getElementById('gridMembrosCelulaModal').innerHTML = membrosDaCelulaAtiva.map(m => `
             <div class="member-card">
                 <div class="card-header">
-                    <h4 class="card-name">${m.nome}</h4>
-                    <span class="cat-badge">${m.tipo || m.categoria || 'Membro'}</span>
+                    <h4 class="card-name">${escaparHTML(m.nome)}</h4>
+                    <span class="cat-badge">${escaparHTML(m.tipo || m.categoria || 'Membro')}</span>
                 </div>
                 <div class="status-row">
                     ${['batizado','cursao','ctl','encontro','seminario','dizimista'].map(f => 
@@ -784,7 +789,7 @@
                     .select('nome')
                     .eq('id', celula.colider_user_id)
                     .single();
-                if (pessoa) html += `<i class="fas fa-user-graduate"></i> <strong>Líder em Treinamento:</strong> ${pessoa.nome}<br>`;
+                if (pessoa) html += `<i class="fas fa-user-graduate"></i> <strong>Líder em Treinamento:</strong> ${escaparHTML(pessoa.nome)}<br>`;
             }
             if (celula.anfitriao_user_id) {
                 const { data: pessoa } = await supabaseClient
@@ -792,7 +797,7 @@
                     .select('nome')
                     .eq('id', celula.anfitriao_user_id)
                     .single();
-                if (pessoa) html += `<i class="fas fa-home"></i> <strong>Anfitrião:</strong> ${pessoa.nome}<br>`;
+                if (pessoa) html += `<i class="fas fa-home"></i> <strong>Anfitrião:</strong> ${escaparHTML(pessoa.nome)}<br>`;
             }
         }
     
@@ -872,7 +877,7 @@
         const sel = document.getElementById('filtroRelCelula');
         if (sel) {
             sel.innerHTML = '<option value="">Todas as Células</option>';
-            dadosCelulas.forEach(c => sel.innerHTML += `<option value="${c[0]}">${c[1]}</option>`);
+            dadosCelulas.forEach(c => sel.innerHTML += `<option value="${c[0]}">${escaparHTML(c[1])}</option>`);
         }
         const hoje = new Date();
         const primeiro = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -891,7 +896,7 @@
         if (!filtrados.length) { div.innerHTML = '<p style="text-align:center; color:#999;">Nenhum relatório encontrado.</p>'; return; }
         filtrados.forEach(r => {
             const nomeCelula = window.celulaMap[r.celula_id] || 'Célula não encontrada';
-            div.innerHTML += `<div class="cell-card" onclick="abrirDetalheRelatorio('${r.id}')" style="justify-content:space-between;"><div><strong>${nomeCelula}</strong><br><small>${r.data?.split('-').reverse().join('/')}</small></div><i class="fas fa-chevron-right"></i></div>`;
+            div.innerHTML += `<div class="cell-card" onclick="abrirDetalheRelatorio('${r.id}')" style="justify-content:space-between;"><div><strong>${escaparHTML(nomeCelula)}</strong><br><small>${r.data?.split('-').reverse().join('/')}</small></div><i class="fas fa-chevron-right"></i></div>`;
         });
     }*/
 
@@ -909,7 +914,7 @@
         if (!filtrados.length) { div.innerHTML = '<p style="text-align:center; color:#999;">Nenhum relatório encontrado.</p>'; return; }
         filtrados.forEach(r => {
             const nomeCelula = window.celulaMap[r.celula_id] || 'Célula não encontrada';
-            div.innerHTML += `<div class="cell-card" onclick="abrirDetalheRelatorio('${r.id}')" style="justify-content:space-between;"><div><strong>${nomeCelula}</strong><br><small>${r.data?.split('-').reverse().join('/')}</small></div><i class="fas fa-chevron-right"></i></div>`;
+            div.innerHTML += `<div class="cell-card" onclick="abrirDetalheRelatorio('${r.id}')" style="justify-content:space-between;"><div><strong>${escaparHTML(nomeCelula)}</strong><br><small>${r.data?.split('-').reverse().join('/')}</small></div><i class="fas fa-chevron-right"></i></div>`;
         });
     }
 
@@ -935,8 +940,8 @@
         document.getElementById('detalheRelLouvor').innerText = rel.louvor || '-';
         document.getElementById('detalheRelLanche').innerText = rel.lanche || '-';
         document.getElementById('detalheRelObs').innerText = rel.observacoes || 'Nenhuma observação.';
-        document.getElementById('listaPresentes').innerHTML = presentes.length ? presentes.map(n => `<div>👤 ${n}</div>`).join('') : '<div style="color:#999;">Nenhum</div>';
-        document.getElementById('listaAusentes').innerHTML = ausentes.length ? ausentes.map(n => `<div>👤 ${n}</div>`).join('') : '<div style="color:#999;">Nenhum</div>';
+        document.getElementById('listaPresentes').innerHTML = presentes.length ? presentes.map(n => `<div>👤 ${escaparHTML(n)}</div>`).join('') : '<div style="color:#999;">Nenhum</div>';
+        document.getElementById('listaAusentes').innerHTML = ausentes.length ? ausentes.map(n => `<div>👤 ${escaparHTML(n)}</div>`).join('') : '<div style="color:#999;">Nenhum</div>';
         document.getElementById('modalRelatorio').classList.remove('hidden');
     }
 
@@ -953,8 +958,8 @@
         data.forEach(s => {
             const ativo = s.ativo !== false; // se for null ou true, está ativo
             corpo.innerHTML += `<tr style="${!ativo ? 'opacity:0.5;' : ''}">
-                <td>${s.data || ''}</td>
-                <td>${s.mensagem}</td>
+                <td>${escaparHTML(s.data || '')}</td>
+                <td>${escaparHTML(s.mensagem)}</td>
                 <td>${ativo ? `<button class="btn-card" onclick="concluirPedido('${s.id}')"><i class="fas fa-check"></i> Concluir</button>` : '✔️ Concluído'}</td>
             </tr>`;
         });
@@ -1017,9 +1022,9 @@
             let corTipo = (a[3] === 'Pago') ? '#dc3545' : 'var(--success-text)';
             div.innerHTML += `
             <div class="member-card">
-                <div class="card-header"><h4 class="card-name"><i class="far fa-calendar-alt"></i> ${dataF}</h4><span class="cat-badge" style="background:${bgColor}; color:${textColor};">${a[4] || ''}</span></div>
-                <div style="font-weight:700;">${a[1] || ''}</div><div style="color:#666;">${a[2] || ''}</div>
-                <div style="margin-top:10px;"><span style="color:${corTipo};">${a[3] || ''}</span></div>
+                <div class="card-header"><h4 class="card-name"><i class="far fa-calendar-alt"></i> ${dataF}</h4><span class="cat-badge" style="background:${bgColor}; color:${textColor};">${escaparHTML(a[4] || '')}</span></div>
+                <div style="font-weight:700;">${escaparHTML(a[1] || '')}</div><div style="color:#666;">${escaparHTML(a[2] || '')}</div>
+                <div style="margin-top:10px;"><span style="color:${corTipo};">${escaparHTML(a[3] || '')}</span></div>
             </div>`;
         });
     }
@@ -1546,7 +1551,8 @@
         const inscricoes = inscricoesPorEvento[eventoId] || [];
         if (!inscricoes.length) { UI.toast('Nenhuma inscrição para imprimir.', { tipo: 'aviso' }); return; }
 
-        const { jsPDF } = window.jspdf;
+        if (!(window.jspdf && window.jspdf.jsPDF)) { UI.toast("Biblioteca de PDF nao carregou. Verifique a internet e tente novamente.", { tipo: "erro" }); return; }
+            const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'mm', 'a4');
         const P = window.VideiraPDF;
         const C = P.cores;
@@ -1677,7 +1683,7 @@
         listaPalavras.forEach((p, i) => {
             let dataF = p.data?.split('-').reverse().join('/') || '';
             div.innerHTML += `<div class="cell-card" style="justify-content:space-between;">
-                <div onclick="abrirPalavra(${i})" style="cursor:pointer; flex:1;"><div style="font-weight:800;">${dataF}</div><div style="font-size:0.85rem;">${p.tema}</div></div>
+                <div onclick="abrirPalavra(${i})" style="cursor:pointer; flex:1;"><div style="font-weight:800;">${dataF}</div><div style="font-size:0.85rem;">${escaparHTML(p.tema)}</div></div>
                 <button class="btn-card" style="flex:0 0 auto; padding:4px 8px; font-size:0.65rem;" onclick="event.stopPropagation(); editarPalavra(${i})"><i class="fas fa-edit"></i></button>
             </div>`;
         });
@@ -1691,8 +1697,8 @@
         document.getElementById('modalDataPalavra').innerText = p.data?.split('-').reverse().join('/');
         document.getElementById('modalTexto').innerText = p.texto;
         const btn = document.getElementById('btnLinkYoutube');
-        if (p.link_youtube) { 
-            btn.href = p.link_youtube; 
+        if (p.link_youtube && /^https?:\/\//i.test(String(p.link_youtube).trim())) { 
+            btn.href = String(p.link_youtube).trim(); 
             btn.classList.remove('hidden'); 
         } else {
             btn.classList.add('hidden');
@@ -1862,7 +1868,7 @@
             conteudo.innerHTML = `<table class="table-clean"><thead><tr><th>Líder</th><th>Célula</th></tr></thead><tbody>
                 ${lideresSemRelatorio.map(l => {
                     const celula = dadosCelulas.find(c => c[2] === l[0]);
-                    return `<tr><td>${l[1]}</td><td>${celula ? celula[1] : 'Sem célula'}</td></tr>`;
+                    return `<tr><td>${escaparHTML(l[1])}</td><td>${celula ? escaparHTML(celula[1]) : 'Sem célula'}</td></tr>`;
                 }).join('')}
             </tbody></table>`;
         }
@@ -1899,7 +1905,7 @@
                 conteudo.innerHTML = '<p style="text-align:center; color:var(--success-text);">Nenhum membro com 3 ou mais faltas consecutivas.</p>';
             } else {
                 conteudo.innerHTML = `<table class="table-clean"><thead><tr><th>Membro</th><th>Célula</th><th>Faltas (30 dias)</th></tr></thead><tbody>
-                    ${faltosos.map(m => `<tr><td>${m[1]}</td><td>${m[3]}</td><td>${faltas[m[0]]}</td></tr>`).join('')}
+                    ${faltosos.map(m => `<tr><td>${escaparHTML(m[1])}</td><td>${escaparHTML(m[3])}</td><td>${faltas[m[0]]}</td></tr>`).join('')}
                 </tbody></table>`;
             }
             document.getElementById('modalRelatorioPersonalizado').classList.remove('hidden');
@@ -2031,7 +2037,7 @@
             conteudo.innerHTML = `<table class="table-clean"><thead><tr><th>Célula</th><th>Líder</th></tr></thead><tbody>
                 ${celulasSemColider.map(c => {
                     const nomeLider = mapaNomes[c[2]] || 'Não definido';
-                    return `<tr><td>${c[1]}</td><td>${nomeLider}</td></tr>`;
+                    return `<tr><td>${escaparHTML(c[1])}</td><td>${escaparHTML(nomeLider)}</td></tr>`;
                 }).join('')}
             </tbody></table>`;
         }
@@ -2079,7 +2085,7 @@
                 <table class="table-clean">
                     <thead><tr><th>Nome</th><th>Categoria</th><th>Célula</th><th>Telefone</th></tr></thead>
                     <tbody>
-                        ${arquivados.map(m => `<tr><td>${m[1]}</td><td>${m[2]}</td><td>${m[3] || 'Sem célula'}</td><td>${m[4] || '-'}</td></tr>`).join('')}
+                        ${arquivados.map(m => `<tr><td>${escaparHTML(m[1])}</td><td>${escaparHTML(m[2])}</td><td>${escaparHTML(m[3] || 'Sem célula')}</td><td>${escaparHTML(m[4] || '-')}</td></tr>`).join('')}
                     </tbody>
                 </table>`;
         }
@@ -2091,7 +2097,8 @@
     async function exportarMembrosArquivadosPDF() {
         const arquivados = obterInativos();
         if (!arquivados.length) { UI.toast('Nenhum membro arquivado para imprimir.', { tipo: 'aviso' }); return; }
-        const { jsPDF } = window.jspdf;
+        if (!(window.jspdf && window.jspdf.jsPDF)) { UI.toast("Biblioteca de PDF nao carregou. Verifique a internet e tente novamente.", { tipo: "erro" }); return; }
+            const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'mm', 'a4');
         const P = window.VideiraPDF;
         const C = P.cores;
@@ -2601,6 +2608,10 @@
     function fecharModalClique(e) { if (e.target.classList.contains('modal-overlay')) e.target.classList.add('hidden'); }
 
     function exportarExcel() {
+        if (typeof XLSX === 'undefined' || !XLSX.utils) {
+            UI.toast("Biblioteca de Excel nao carregou. Verifique a internet e tente novamente.", { tipo: 'erro' });
+            return;
+        }
         const lista = obterMembrosFiltrados();
         if (!lista.length) return UI.toast("Nenhum dado.", { tipo: 'aviso' });
         const ws = XLSX.utils.json_to_sheet(lista.map(m => ({ 
@@ -2625,7 +2636,8 @@
     async function exportarPDF() {
         const lista = obterMembrosFiltrados();
         if (!lista.length) return UI.toast("Nenhum dado.", { tipo: 'aviso' });
-        const { jsPDF } = window.jspdf;
+        if (!(window.jspdf && window.jspdf.jsPDF)) { UI.toast("Biblioteca de PDF nao carregou. Verifique a internet e tente novamente.", { tipo: "erro" }); return; }
+            const { jsPDF } = window.jspdf;
         const doc = new jsPDF('l', 'mm', 'a4');
         const P = window.VideiraPDF;
         const C = P.cores;
@@ -2805,7 +2817,7 @@
         setTimeout(() => document.getElementById('biblia-overlay').style.opacity = '1', 10);
         if (typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.init();
         if (typeof Biblia !== 'undefined') {
-            if (!Biblia.bibliaCarregada) await Biblia.inicializar();
+            if (!(Biblia.inicializada && Biblia.inicializada())) await Biblia.inicializar();
             registrarLogAcao(`Abriu a bíblia`);
             versaoSelecionada = Biblia.getVersaoAtiva();
             document.getElementById('versaoSiglaAtual').innerText = siglasVersoes[versaoSelecionada] || versaoSelecionada;
@@ -3383,8 +3395,8 @@
             <button class="versao-selector-btn" id="btnSeletorVersao" onclick="abrirModalVersao()">
                 <span id="versaoSiglaAtual">ARA</span><i class="fas fa-chevron-down"></i>
             </button>
-            <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
-            <select id="biblia-capitulo" onchange="Biblia.onCapituloChange()"></select>
+            <select id="biblia-livro" onchange="if(window.Biblia)Biblia.onLivroChange()"></select>
+            <select id="biblia-capitulo" onchange="if(window.Biblia)Biblia.onCapituloChange()"></select>
         </div>
         <div id="biblia-conteudo" class="biblia-texto-area">
             <p class="biblia-placeholder">Selecione o livro e o capítulo para começar a leitura.</p>

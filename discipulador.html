@@ -306,6 +306,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     // ========== CONFIGURAÇÃO SUPABASE ==========
+    if (!garantirSupabase()) throw new Error('Supabase indisponivel');
     let supabaseClient;
     if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
         if (!window.supabaseClientGlobal) {
@@ -343,12 +344,15 @@
     // ========== FUNÇÕES AUXILIARES ==========
     async function registrarLogAcao(acao) {
         try {
-            await supabaseClient.from('logs').insert([{
-                datahora: new Date().toLocaleString('pt-BR'),
+            const igId = await resolverIgrejaAtual(supabaseClient);
+            const { error } = await supabaseClient.from('logs').insert([{
+                datahora: new Date().toISOString(),
                 usuario: sessionStorage.getItem('loginDigitado') || 'sistema',
                 nomelider: sessionStorage.getItem('usuarioLogado') || 'Discipulador',
-                acao: acao
+                acao: acao,
+                igreja_id: igId || undefined
             }]);
+            if (error) throw error;
         } catch(e) { console.error("Erro no log:", e); }
     }
 
@@ -356,7 +360,7 @@
         const API_URL = sessionStorage.getItem('urlApi');
         payload.usuarioAtivo = sessionStorage.getItem('usuarioLogado');
         try {
-            let res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
+            let res = await (window.fetchComTimeout ? fetchComTimeout(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) }, 12000) : fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) }));
             let json = await res.json();
             if (json.status === "sucesso") {
                 if (action === 'salvarAgenda') registrarLogAcao(`Cadastrou evento na agenda: ${payload.descricao}`);
@@ -473,7 +477,7 @@
         );
         selectLider.innerHTML = '<option value="">Selecione um líder</option>';
         lideres.forEach(m => {
-            selectLider.innerHTML += `<option value="${m.id}">${m.nome}</option>`;
+            selectLider.innerHTML += `<option value="${m.id}">${escSeguro(m.nome)}</option>`;
         });
     }
 
@@ -488,7 +492,7 @@
         const lideresUnicos = [...new Set(celulas.map(c => c.lider_user_id).filter(id => id))];
         lideresUnicos.forEach(id => {
             const nome = mapaNomes[id] || 'Não identificado';
-            filtroSelect.innerHTML += `<option value="${id}">${nome}</option>`;
+            filtroSelect.innerHTML += `<option value="${id}">${escSeguro(nome)}</option>`;
         });
     }
     if (!celulas.length) {
@@ -508,13 +512,13 @@ function filtrarCelulasRede() {
     if (!container) return;
     container.innerHTML = '';
     celulasFiltradas.forEach(cel => {
-        const nomeLider = mapaNomes[cel.lider_user_id] || 'Não definido';
-        const card = document.createElement('div');
-        card.className = 'cell-card';
+        const nomeLider = mapaNomes[cel.lider_user_id] || "Não definido";
+        const card = document.createElement("div");
+        card.className = "cell-card";
         card.innerHTML = `
             <div class="cell-info">
-                <div class="cell-nome">${cel.nome}</div>
-                <div class="cell-lider"><i class="fas fa-user"></i> Líder: ${nomeLider}</div>
+                <div class="cell-nome">${escSeguro(cel.nome)}</div>
+                <div class="cell-lider"><i class="fas fa-user"></i> Líder: ${escSeguro(nomeLider)}</div>
             </div>
             <div class="badge-membros" onclick="event.stopPropagation(); editarCelula('${cel.id}')" title="Editar"><i class="fas fa-edit"></i></div>
         `;
@@ -595,9 +599,9 @@ function filtrarCelulasRede() {
         celulas.forEach(c => {
             tbody.innerHTML += `
                 <tr>
-                    <td><strong>${c.nome}</strong><br><small>${c.endereco || ''}</small></td>
-                    <td>${c.lider || ''}</td>
-                    <td>${c.dia_horario || ''}</td>
+                    <td><strong>${escSeguro(c.nome)}</strong><br><small>${escSeguro(c.endereco || "")}</small></td>
+                    <td>${escSeguro(c.lider || "")}</td>
+                    <td>${escSeguro(c.dia_horario || "")}</td>
                     <!--<td><button onclick="editarCelula('${c.id}')" class="btn-icon"><i class="fas fa-edit"></i></button></td>-->
                 </tr>
             `;
@@ -656,7 +660,7 @@ function filtrarCelulasRede() {
             try { if (dataF.includes('-')) { const dp = dataF.split('-'); dataF = `${dp[2]}/${dp[1]}/${dp[0]}`; } } catch(e) {}
             const div = document.createElement('div');
             div.className = 'report-list-item';
-            div.innerHTML = `<div><strong>${dataF}</strong><br><span style="font-size:0.85rem;">${r.quebra_gelo ? 'Quebra-gelo: ' + r.quebra_gelo : ''}</span></div><i class="fas fa-chevron-right"></i>`;
+            div.innerHTML = `<div><strong>${dataF}</strong><br><span style="font-size:0.85rem;">${r.quebra_gelo ? "Quebra-gelo: " + escSeguro(r.quebra_gelo) : ""}</span></div><i class="fas fa-chevron-right"></i>`;
             div.onclick = () => abrirDetalheRelatorio(r.id);
             container.appendChild(div);
         }
@@ -703,12 +707,12 @@ function filtrarCelulasRede() {
     const containerAusentes = document.getElementById('listaAusentes');
     if (containerPresentes) {
         containerPresentes.innerHTML = nomesPresentes.length
-            ? nomesPresentes.map(nome => `<div>👤 ${nome}</div>`).join('')
+            ? nomesPresentes.map(nome => `<div>👤 ${escSeguro(nome)}</div>`).join('')
             : '<div style="color:#999;">Nenhum presente registrado.</div>';
     }
     if (containerAusentes) {
         containerAusentes.innerHTML = nomesAusentes.length
-            ? nomesAusentes.map(nome => `<div>👤 ${nome}</div>`).join('')
+            ? nomesAusentes.map(nome => `<div>👤 ${escSeguro(nome)}</div>`).join('')
             : '<div style="color:#999;">Nenhum ausente registrado.</div>';
     }
 
@@ -775,7 +779,7 @@ async function abrirApascentar() {
             grid.innerHTML += `
                 <div class="member-card">
                     <div class="card-header">
-                        <div><h4 class="card-name">${nome}</h4></div>
+                        <div><h4 class="card-name">${escSeguro(nome)}</h4></div>
                         <button onclick="restaurarMembro('${m.id}')" class="btn-action btn-restore"><i class="fas fa-undo"></i> Restaurar</button>
                     </div>
                     <div class="card-info"><i class="fas fa-users"></i> ${celula}</div>
@@ -798,7 +802,7 @@ async function abrirApascentar() {
     selectCelula.innerHTML = '<option value="">Selecione uma célula</option>';
     dadosCelulas.forEach(c => {
         const selected = (c.id === m.celula_id) ? 'selected' : '';
-        selectCelula.innerHTML += `<option value="${c.id}" ${selected}>${c.nome}</option>`;
+        selectCelula.innerHTML += `<option value="${c.id}" ${selected}>${escSeguro(c.nome)}</option>`;
     });
 
     document.getElementById('editMembroCat').value = m.tipo || m.categoria || 'Membro';
@@ -832,7 +836,7 @@ async function abrirApascentar() {
     selectCelula.innerHTML = '<option value="">Selecione uma célula</option>';
     dadosCelulas.forEach(c => {
         const selected = (c.id === celulaAtiva.id) ? 'selected' : '';
-        selectCelula.innerHTML += `<option value="${c.id}" ${selected}>${c.nome}</option>`;
+        selectCelula.innerHTML += `<option value="${c.id}" ${selected}>${escSeguro(c.nome)}</option>`;
     });
     
     // Exibe o modal
@@ -866,12 +870,12 @@ async function abrirApascentar() {
             div.innerHTML += `
                 <div class="member-card">
                     <div class="card-header">
-                        <h4 class="card-name"><i class="far fa-calendar-alt"></i> ${dataF}</h4>
-                        <span class="cat-badge" style="background:${bgColor}; color:${textColor};">${a[4] || ''}</span>
+                        <h4 class="card-name"><i class="far fa-calendar-alt"></i> ${escSeguro(dataF)}</h4>
+                        <span class="cat-badge" style="background:${bgColor}; color:${textColor};">${escSeguro(a[4] || "")}</span>
                     </div>
-                    <div style="font-weight:700;">${a[1] || ''}</div>
-                    <div style="color:#666;">${a[2] || ''}</div>
-                    <div style="margin-top:10px;"><span style="color:${corTipo};">${a[3] || ''}</span></div>
+                    <div style="font-weight:700;">${escSeguro(a[1] || "")}</div>
+                    <div style="color:#666;">${escSeguro(a[2] || "")}</div>
+                    <div style="margin-top:10px;"><span style="color:${corTipo};">${escSeguro(a[3] || "")}</span></div>
                 </div>
             `;
         });
@@ -899,7 +903,7 @@ function renderizarPalavras(lista) {
             <div class="word-list-item" onclick="abrirPalavra(${index})">
                 <div>
                     <div class="word-date"><i class="far fa-calendar-alt"></i> ${dataF}</div>
-                    <div class="word-theme">${p.tema || 'Sem Título'}</div>
+                    <div class="word-theme">${escSeguro(p.tema || "Sem Titulo")}</div>
                 </div>
                 <i class="fas fa-chevron-right" style="color:var(--text-light);"></i>
             </div>`;
@@ -1017,7 +1021,7 @@ async function abrirBiblia() {
     setTimeout(() => document.getElementById('biblia-overlay').style.opacity = '1', 10);
     if (typeof BibliaMarcacoes !== 'undefined') BibliaMarcacoes.init();
     if (typeof Biblia !== 'undefined') {
-        if (!Biblia.bibliaCarregada) await Biblia.inicializar();
+        if (!(Biblia.inicializada && Biblia.inicializada())) await Biblia.inicializar();
         versaoSelecionada = Biblia.getVersaoAtiva();
         document.getElementById('versaoSiglaAtual').innerText = siglasVersoes[versaoSelecionada] || versaoSelecionada;
     }
@@ -1478,8 +1482,8 @@ function capituloProximo() {
     </div>
     <div class="biblia-controles">
         <button class="versao-selector-btn" id="btnSeletorVersao" onclick="abrirModalVersao()"><span id="versaoSiglaAtual">ARA</span><i class="fas fa-chevron-down"></i></button>
-        <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
-        <select id="biblia-capitulo" onchange="Biblia.onCapituloChange()"></select>
+        <select id="biblia-livro" onchange="if(window.Biblia)Biblia.onLivroChange()"></select>
+        <select id="biblia-capitulo" onchange="if(window.Biblia)Biblia.onCapituloChange()"></select>
     </div>
     <div id="biblia-conteudo" class="biblia-texto-area"><p class="biblia-placeholder">Selecione livro e capítulo</p></div>
     <div class="biblia-floating-nav">

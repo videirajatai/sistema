@@ -183,6 +183,68 @@ async function resolverPixIgreja(cliente) {
   return null;
 }
 
+// Escape de HTML central para todas as paginas. Todo dado vindo de banco, URL
+// ou Google deve passar por aqui antes de entrar em innerHTML (evita XSS).
+function escaparHtmlSeguro(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// Exponibilizamos com nomes curtos para reutilizar nas paginas.
+const escSeguro = escaparHtmlSeguro;
+const escapar = escaparHtmlSeguro;
+if (typeof window !== 'undefined') {
+  window.escSeguro = escaparHtmlSeguro;
+  window.escapar = escaparHtmlSeguro;
+}
+
+// Input com timeout para chamadas ao Google Apps Script. Sem isso uma resposta
+// pendurada do GAS trava a inicializacao inteira do painel.
+async function fetchComTimeout(url, opcoes, ms) {
+  const limite = ms || 12000;
+  if (typeof AbortController === 'undefined') return fetch(url, opcoes);
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, limite);
+  try {
+    const cfg = Object.assign({}, opcoes || {}, { signal: ctrl.signal });
+    return await fetch(url, cfg);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Verifica o resultado de uma escrita no Supabase (que devolve { error } sem
+// lancar). Lanca quando ha erro para o fluxo cair no catch e avisar o usuario.
+function checarErro(resultado) {
+  if (resultado && resultado.error) throw resultado.error;
+  return resultado;
+}
+
+// Garante que a lib do Supabase (CDN) carregou. Se nao carregou, mostra um
+// aviso claro em vez de estourar um ReferenceError e deixar a pagina em branco.
+function garantirSupabase() {
+  if (typeof window !== 'undefined' && window.supabase && window.supabase.createClient) return true;
+  try {
+    var aviso = document.getElementById('falhaDependencia');
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.id = 'falhaDependencia';
+      aviso.setAttribute('style', 'position:fixed;inset:0;background:#0f172a;color:#fff;z-index:99999;' +
+        'display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center;');
+      aviso.innerHTML = '<div style="max-width:420px;line-height:1.5;">' +
+        '<div style="font-size:2rem;margin-bottom:8px;">!</div>' +
+        '<h2 style="margin:0 0 8px;font-size:1.15rem;">Nao foi possivel carregar o sistema</h2>' +
+        '<p style="margin:0 0 14px;color:#cbd5e1;font-size:0.92rem;">A conexao com o servidor foi bloqueada. ' +
+        'Verifique a internet ou desative bloqueador de anuncios e recarregue.</p>' +
+        '<button onclick="window.location.reload()" style="padding:11px 20px;border:none;border-radius:8px;' +
+        'background:#0a3d66;color:#fff;font-weight:700;cursor:pointer;">Recarregar</button></div>';
+      if (document.body) document.body.appendChild(aviso);
+      else document.addEventListener('DOMContentLoaded', function () { if (!document.getElementById('falhaDependencia')) document.body.appendChild(aviso); });
+    }
+  } catch (e) { /* ignora */ }
+  return false;
+}
+
 // Para manter compatibilidade com código existente, também exportamos com nomes antigos
 const SB_URL = SUPABASE_URL;
 const supabseUrl = SUPABASE_URL;

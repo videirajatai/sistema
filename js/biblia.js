@@ -65,6 +65,7 @@ const Biblia = (function() {
     let versaoAtiva = 'aa';                       // 'msg', 'nvi', 'aa', 'acf' (ARA é o padrão)
     let bibliaUnica = null;                      // objeto JSON completo para versões únicas
     let listeners = [];
+    let inicializado = false;                    // evita reinicializar/rebaixar a cada abertura
 
     // ---------- MÉTODOS PRIVADOS ----------
     function _notificar() {
@@ -125,7 +126,7 @@ const Biblia = (function() {
             } catch(e) {}
         }
 
-        const resp = await fetch(info.url);
+        const resp = await (window.fetchComTimeout ? fetchComTimeout(info.url, {}, 15000) : fetch(info.url));
         if (!resp.ok) throw new Error(`Falha ao baixar ${info.nome}`);
         bibliaUnica = await resp.json();
         try { sessionStorage.setItem(cacheKey, JSON.stringify(bibliaUnica)); } catch(e) {}
@@ -136,6 +137,10 @@ const Biblia = (function() {
     return {
         // Inicializa os selects e carrega a versão padrão
         async inicializar() {
+            // Restaura a versao escolhida pelo usuario (senao cairia sempre em ARA).
+            const salva = localStorage.getItem('biblia_versao');
+            if (salva && VERSOES[salva]) versaoAtiva = salva;
+
             const selectVersao = document.getElementById('biblia-versao');
             const selectLivro = document.getElementById('biblia-livro');
             const selectCapitulo = document.getElementById('biblia-capitulo');
@@ -155,6 +160,7 @@ const Biblia = (function() {
 
             // Carrega a versão inicial
             await this.mudarVersao(versaoAtiva);
+            inicializado = true;
         },
 
         async mudarVersao(novaVersao) {
@@ -267,7 +273,7 @@ const Biblia = (function() {
                 if (versaoAtiva === 'msg') {
                     // Carrega do GitHub (arquivos separados)
                     const url = `${VERSOES.msg.baseUrl}/${livroId}/${cap}.json`;
-                    const resp = await fetch(url);
+                    const resp = await (window.fetchComTimeout ? fetchComTimeout(url, {}, 15000) : fetch(url));
                     if (!resp.ok) throw new Error('Capítulo não encontrado');
                     const versiculos = await resp.json();
 
@@ -349,6 +355,8 @@ const Biblia = (function() {
             } catch (e) { console.warn('Bíblia: não foi possível navegar', e); }
         },
 
-        getVersaoAtiva() { return versaoAtiva; }
+        getVersaoAtiva() { return versaoAtiva; },
+        bibliaCarregada: inicializado,
+        inicializada() { return inicializado; }
     };
 })();

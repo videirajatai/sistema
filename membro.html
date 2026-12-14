@@ -424,8 +424,8 @@
                     <span id="versaoSiglaAtual">ARA</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
-                <select id="biblia-livro" onchange="Biblia.onLivroChange()"></select>
-                <select id="biblia-capitulo" onchange="Biblia.onCapituloChange()"></select>
+                <select id="biblia-livro" onchange="if(window.Biblia)Biblia.onLivroChange()"></select>
+                <select id="biblia-capitulo" onchange="if(window.Biblia)Biblia.onCapituloChange()"></select>
                 <button class="biblia-tool escura" type="button" onclick="BibliaMarcacoes.abrirLista()" title="Minhas marcas" aria-label="Minhas marcas"><i class="fas fa-bookmark"></i></button>
             </div>
             <div class="biblia-texto-area" id="biblia-conteudo">
@@ -561,6 +561,7 @@
         }
 
         // ================= CONFIGURAÇÕES =================
+        if (!garantirSupabase()) throw new Error('Supabase indisponivel');
         const supabaseClient = supabase.createClient(SB_URL, SB_KEY, {
             global: { headers: { 'x-igreja-id': igrejaDaUrl() } }
         });
@@ -674,8 +675,8 @@
                 div.innerHTML += `
                     <div class="word-list-item" onclick="abrirPalavra(${index})">
                         <div>
-                            <div class="word-date"><i class="far fa-calendar-alt" style="color: var(--ouro-videira); margin-right: 5px;"></i> ${dF}</div>
-                            <div class="word-theme">${p.tema}</div>
+                            <div class="word-date"><i class="far fa-calendar-alt" style="color: var(--ouro-videira); margin-right: 5px;"></i> ${escSeguro(dF)}</div>
+                            <div class="word-theme">${escSeguro(p.tema)}</div>
                         </div>
                         <div>${iconeYoutube}<i class="fas fa-chevron-right" style="color: #cbd5e1; margin-left: 10px;"></i></div>
                     </div>`;
@@ -700,13 +701,13 @@
                 div.innerHTML += `
                 <div class="member-card">
                     <div class="card-header">
-                        <strong style="font-size: 1.1rem; color: #0a1f33;">${dataEv}</strong>
-                        <span style="background-color: ${corTipo}; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">${tipoEv}</span>
+                        <strong style="font-size: 1.1rem; color: #0a1f33;">${escSeguro(dataEv)}</strong>
+                        <span style="background-color: ${corTipo}; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">${escSeguro(tipoEv)}</span>
                     </div>
                     <div style="font-size: 1rem; color: #24384c; margin-top: 8px; font-weight: 600;">
-                        <i class="far fa-calendar-check" style="color: ${corTipo}; margin-right: 5px;"></i> ${tituloEv}
+                        <i class="far fa-calendar-check" style="color: ${corTipo}; margin-right: 5px;"></i> ${escSeguro(tituloEv)}
                     </div>
-                    ${descEv ? `<div style="margin-top: 10px; font-size: 0.85rem; color: #64748b; padding: 8px; background: #f8fafc; border-radius: 6px; border-left: 3px solid ${corTipo};">${descEv}</div>` : ''}
+                    ${descEv ? `<div style="margin-top: 10px; font-size: 0.85rem; color: #64748b; padding: 8px; background: #f8fafc; border-radius: 6px; border-left: 3px solid ${corTipo};">${escSeguro(descEv)}</div>` : ''}
                 </div>`;
             });
         }
@@ -720,8 +721,9 @@
             document.getElementById('modalData').innerText = dataF;
             document.getElementById('modalTexto').innerText = p.texto || '';
             const btn = document.getElementById('btnLinkYoutube');
-            if (p.link_youtube && p.link_youtube.trim() !== "") {
-                btn.href = p.link_youtube;
+            const linkYt = (p.link_youtube || '').trim();
+            if (/^https?:\/\//i.test(linkYt)) {
+                btn.href = linkYt;
                 btn.classList.remove('hidden');
             } else {
                 btn.classList.add('hidden');

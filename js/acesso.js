@@ -142,6 +142,7 @@
     if (btn) btn.disabled = true;
     statusTexto('Criando a assinatura no Mercado Pago...');
     try {
+      travarPagamento('cartao', 60000);
       const { data, error } = await sbRef.functions.invoke('mp-criar-assinatura', { body: {} });
       if (error) throw new Error(await mensagemErroFuncao(error, 'Falha ao criar a assinatura.'));
       if (!data || !data.init_point) throw new Error((data && data.mensagem) || 'Resposta inválida do servidor.');
@@ -157,6 +158,7 @@
     if (btn) btn.disabled = true;
     statusTexto('Gerando o PIX...');
     try {
+      travarPagamento('pix', 60000);
       const { data, error } = await sbRef.functions.invoke('mp-criar-pix-anual', { body: {} });
       if (error) throw new Error(await mensagemErroFuncao(error, 'Falha ao gerar o PIX.'));
       if (!data || !data.qr_code) throw new Error((data && data.mensagem) || 'Resposta inválida do servidor.');
@@ -223,9 +225,10 @@
       if (error) throw error;
       info = data || null;
     } catch (e) {
-      // Em caso de falha na checagem, NAO bloqueia (evita travar tudo por erro de rede).
+      // Falha ao verificar: NAO libera. A checagem de pagamento deve falhar
+      // fechada, senao bastaria derrubar a RPC (offline/bloqueio) para burlar.
       console.warn('Acesso: falha ao verificar', e);
-      info = null;
+      info = { liberado: false, papel: 'desconhecido', motivo: 'verificacao_indisponivel' };
     }
     return info;
   }
@@ -234,15 +237,39 @@
   // Admin de igreja bloqueada NAO para aqui: a pagina trata o modo travado.
   async function proteger(cliente, opcoes) {
     const dados = await carregar(cliente);
-    if (!dados || dados.liberado) return false;
+    if (!dados) {
+      // Sem a checagem, bloqueia por seguranca (fail-closed).
+      montarTela({ liberado: false, papel: 'desconhecido', motivo: 'verificacao_indisponivel' });
+      return true;
+    }
+    if (dados.liberado) return false;
     if (dados.papel === 'admin' && !(opcoes && opcoes.bloquearAdmin)) return false;
     montarTela(dados);
     return true;
   }
 
+  // Evita duplo clique/duas abas criando duas assinaturas/PIX. Guarda um curto
+  // periodo de trava por acao no localStorage (comum a todas as abas).
+  function travarPagamento(chave, ms) {
+    const janela = ms || 60000;
+    try {
+      const agora = Date.now();
+      const ultimo = Number(localStorage.getItem('acessoPagar_' + chave) || 0);
+      if (ultimo && (agora - ultimo) < janela) {
+        const faltam = Math.ceil((janela - (agora - ultimo)) / 1000);
+        throw new Error('Aguarde ' + faltam + 's antes de tentar novamente. Se ja pagou, o acesso e liberado automaticamente.');
+      }
+      localStorage.setItem('acessoPagar_' + chave, String(agora));
+    } catch (e) {
+      // erro de localStorage (modo privado): segue, a trava do botao ainda vale
+      if (e && e.message && e.message.indexOf('Aguarde') === 0) throw e;
+    }
+  }
+
   window.Acesso = {
     carregar: carregar,
     proteger: proteger,
+    travarPagamento: travarPagamento,
     bloqueado: function () { return !!(info && !info.liberado); },
     dados: function () { return info; },
   };

@@ -566,6 +566,7 @@
       const PUSH_TODOS = '__todos__';
 
       (async () => {
+        if (!garantirSupabase()) return;
         sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         const { data: { user } } = await sb.auth.getUser();
         if (!user) { window.location.href = "index.html"; return; }
