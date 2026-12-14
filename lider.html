@@ -498,21 +498,21 @@
             position: sticky;
             top: 16px;
             z-index: 50;
-            display: flex; align-items: center; justify-content: space-between; gap: 16px;
-            padding: 14px 18px;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, 0.74);
-            -webkit-backdrop-filter: blur(18px) saturate(150%);
-            backdrop-filter: blur(18px) saturate(150%);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 24px 48px -34px rgba(10, 61, 102, 0.6);
+            display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            border-left: 5px solid var(--primary);
+            box-shadow: var(--shadow);
         }
+        .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .topbar-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .topbar-brand img { display: none; width: 40px; height: 40px; border-radius: 12px; background: #fff; padding: 3px; box-shadow: var(--shadow-xs); }
+        .topbar-brand img { display: block; width: 100px; height: auto; flex-shrink: 0; }
         .eyebrow { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-700); }
         .topbar h3 { margin: 2px 0 0; font-size: 1.16rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        .topbar-actions { display: flex; align-items: center; gap: 9px; }
+        .topbar-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+        .topbar-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .radio-player-mini { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 5px; background: #fff; border: 1px solid var(--border); border-radius: 999px; }
         .radio-label { font-size: 0.74rem; font-weight: 700; color: var(--text-main); }
         .radio-btn {
@@ -832,8 +832,8 @@
             .nav-btn.active { box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.6); }
 
             .main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-            .topbar { top: 10px; padding: 12px 14px; border-radius: 18px; }
-            .topbar-brand img { display: block; }
+            .topbar { top: 10px; padding: 12px 14px; border-radius: 16px; }
+            .topbar-brand img { width: 100px; }
             .topbar h3 { font-size: 1rem; }
             .radio-label { display: none; }
             .radio-player-mini { padding: 4px; }
@@ -855,45 +855,7 @@
         /* ---------- NAV MOBILE (dock + gaveta "Mais") ---------- */
         .nav-txt-sm { display: none; }
         .nav-btn.nav-more { display: none; }
-        .menu-mais-overlay {
-            position: fixed; inset: 0;
-            display: flex; align-items: flex-end; justify-content: center;
-            background: rgba(6, 25, 40, 0.5);
-            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-            z-index: 95;
-        }
-        .menu-mais-sheet {
-            width: 100%; max-width: 520px;
-            background: #fff;
-            border-radius: 26px 26px 0 0;
-            padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-            box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.55);
-            animation: sheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        .menu-mais-grip { width: 44px; height: 5px; border-radius: 999px; background: #d7e2ee; margin: 0 auto 16px; }
-        .menu-mais-title { margin: 0 6px 12px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-light); }
-        .menu-mais-item {
-            display: flex; align-items: center; gap: 14px; width: 100%;
-            padding: 14px; margin-bottom: 10px;
-            border: 1px solid var(--border); border-radius: 16px; background: #fff;
-            font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--ink);
-            cursor: pointer;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-        }
-        .menu-mais-item:hover { border-color: #cfe0f0; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-        .menu-mais-item i:first-child { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--primary-050); color: var(--primary); font-size: 1rem; }
-        .menu-mais-item .arrow { margin-left: auto; color: var(--text-light); font-size: 0.8rem; }
-        .menu-mais-cancel {
-            width: 100%; padding: 14px; margin-top: 4px;
-            border: none; border-radius: 16px; background: #eef3f8; color: var(--text-light);
-            font-family: var(--font-body); font-size: 0.88rem; font-weight: 700; cursor: pointer;
-            transition: background 0.18s ease, color 0.18s ease;
-        }
-        .menu-mais-cancel:hover { background: #e1eaf3; color: var(--ink); }
-        @media (min-width: 901px) {
-            .menu-mais-overlay { display: none !important; }
-        }
+        /* A gaveta "Mais" usa o padrão do theme.css (coluna azul fina, sem desfoque) */
         @media (max-width: 900px) {
             .nav-btn.secundaria { display: none; }
             .nav-btn.nav-more { display: flex; }
@@ -2969,14 +2931,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <main class="main">
     <header class="topbar">
-      <div class="topbar-brand">
-        <img src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" alt="Videira">
-        <div>
-          <span class="eyebrow">Gestão de Células</span>
-          <h3>Painel do Líder</h3>
+      <div class="topbar-row">
+        <div class="topbar-brand">
+          <img src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" alt="Videira">
+          <div>
+            <span class="eyebrow">Gestão de Células</span>
+            <h3>Painel do Líder</h3>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button onclick="carregarTudo()" class="btn-refresh" title="Atualizar Dados"><i id="iconRefresh" class="fas fa-sync-alt"></i></button>
+          <button onclick="fazerLogout()" class="btn-refresh danger" title="Sair do Sistema"><i class="fas fa-sign-out-alt"></i></button>
         </div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-bottom">
         <div class="radio-player-mini">
           <button id="radioToggle" class="radio-btn" onclick="toggleRadio()" title="Vinha FM">
             <i id="radioIcon" class="fas fa-play"></i>
@@ -2986,8 +2954,6 @@ document.addEventListener('DOMContentLoaded', function() {
         <button class="btn-biblia-header" onclick="abrirBiblia()" title="Abrir Bíblia">
           <i class="fas fa-bible"></i> <span>Bíblia</span>
         </button>
-        <button onclick="carregarTudo()" class="btn-refresh" title="Atualizar Dados"><i id="iconRefresh" class="fas fa-sync-alt"></i></button>
-        <button onclick="fazerLogout()" class="btn-refresh danger" title="Sair do Sistema"><i class="fas fa-sign-out-alt"></i></button>
       </div>
     </header>
 
