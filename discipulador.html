@@ -56,7 +56,18 @@
             background: var(--card-bg); padding: 15px 20px; border-radius: var(--radius);
             box-shadow: var(--shadow); margin-bottom: 20px; border-left: 5px solid var(--primary);
         }
-        .header h3 { margin: 0; color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 1.1rem; }
+        .header h3 { margin: 0; color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 1.1rem; line-height: 1.1; }
+        .header-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .header-logo { width: 110px; height: auto; flex-shrink: 0; }
+        .header-actions { display: flex; align-items: center; gap: 15px; flex-shrink: 0; }
+        @media (max-width: 600px) {
+            .header { padding: 12px 14px; gap: 10px; }
+            .header-brand { gap: 9px; }
+            .header-logo { width: 50px; }
+            .header h3 { font-size: 0.88rem; }
+            .header-actions { gap: 10px; }
+            .btn-refresh { font-size: 1.05rem; }
+        }
         .btn-refresh { background: none; border: none; font-size: 1.2rem; color: var(--text-light); cursor: pointer; transition: 0.3s; }
         .btn-refresh:hover { color: var(--primary); transform: rotate(90deg); }
         .nav-menu {
@@ -1095,7 +1106,6 @@ function capituloProximo() {
     document.getElementById(`secao-${s}`)?.classList.remove('hidden');
     document.getElementById(`btn-${s}`)?.classList.add('active');
     if (s === 'biblia') abrirBiblia();
-    if (s === 'relatorios') carregarRelatorios();   // importante para carregar os dados
 }
 
     // ========== GAVETA "MAIS" (dock mobile) ==========
@@ -1226,11 +1236,11 @@ function capituloProximo() {
 
 <div class="container">
     <div class="header">
-        <div style="display:flex; align-items:center; gap:12px;">
-            <img src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" style="width: 110px;">
+        <div class="header-brand">
+            <img class="header-logo" src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" alt="Videira">
             <h3>Painel Discipulador</h3>
         </div>
-        <div style="display:flex; align-items:center; gap:15px;">
+        <div class="header-actions">
             <button class="btn-biblia-header" onclick="abrirBiblia()" title="Abrir Bíblia"><i class="fas fa-bible"></i> <span>Bíblia</span></button>
             <button onclick="carregarTudo()" class="btn-refresh"><i id="iconRefresh" class="fas fa-sync-alt"></i></button>
             <button onclick="fazerLogout()" class="btn-refresh" style="color:#991b1b;"><i class="fas fa-sign-out-alt"></i></button>
