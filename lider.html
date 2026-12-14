@@ -2866,6 +2866,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     radioToggle.classList.add('playing');
                     radioIcon.className = 'fas fa-pause';
                     registrarLogAcao('Iniciou o player Vinha FM');
+                    UI.toast('Executando, aumente o volume', { tipo: 'sucesso', duracao: 1600 });
                 })
                 .catch((err) => {
                     console.warn('Erro ao iniciar stream:', err);
@@ -2877,6 +2878,7 @@ document.addEventListener('DOMContentLoaded', function() {
             radioToggle.classList.remove('playing');
             radioIcon.className = 'fas fa-play';
             registrarLogAcao('Pausou o player Vinha FM');
+            UI.toast('Player pausado', { tipo: 'info', duracao: 1400 });
         }
     };
 

@@ -107,6 +107,21 @@
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .btn-close-modal { position: absolute; top: 15px; right: 15px; background: #eee; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: #555; display: flex; align-items: center; justify-content: center; }
         .hidden { display: none !important; }
+        .fab-palavra {
+            position: fixed; right: 20px;
+            bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+            width: 56px; height: 56px; border-radius: 50%; border: none;
+            background: var(--success-text); color: #fff;
+            font-size: 1.9rem; font-weight: 700; line-height: 1;
+            display: grid; place-items: center;
+            box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.45);
+            cursor: pointer; z-index: 80; transition: transform 0.15s ease;
+        }
+        .fab-palavra:hover { transform: translateY(-2px); }
+        .fab-palavra:active { transform: scale(0.95); }
+        @media (min-width: 901px) {
+            .fab-palavra { bottom: 28px; }
+        }
         .cell-card { background: #fef9e8; border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
         .cell-info { flex: 1; }
         .cell-nome { font-weight: 700; font-size: 1rem; color: var(--text-main); }
@@ -2895,6 +2910,7 @@
                             radioToggle.classList.add('playing');
                             radioIcon.className = 'fas fa-pause';
                             registrarLogAcao('Iniciou o player Vinha FM');
+                            UI.toast('Executando, aumente o volume', { tipo: 'sucesso', duracao: 1600 });
                         })
                         .catch((err) => {
                             console.warn('Erro ao iniciar stream:', err);
@@ -2905,7 +2921,8 @@
                     radioPlaying = false;
                     radioToggle.classList.remove('playing');
                     radioIcon.className = 'fas fa-play';
-                    registrarLogAcao('Iniciou o player Vinha FM');
+                    registrarLogAcao('Pausou o player Vinha FM');
+                    UI.toast('Player pausado', { tipo: 'info', duracao: 1400 });
                 }
             };
         
@@ -3057,9 +3074,9 @@
     <div id="secao-palavras" class="hidden">
         <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
             <h4>Palavras</h4>
-            <button onclick="novaPalavra()" class="btn-card" style="background:var(--success-text); color:white; padding:5px 10px; font-size:0.65rem;"><i class="fas fa-plus"></i> Nova</button>
         </div>
         <div id="listaPalavras"></div>
+        <button class="fab-palavra" onclick="novaPalavra()" title="Nova palavra" aria-label="Nova palavra">+</button>
     </div>
 
     <!-- EVENTOS (ENCONTROS / INSCRIÇÕES) -->
