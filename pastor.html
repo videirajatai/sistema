@@ -20,6 +20,7 @@
     <script src="js/acesso.js"></script>
     <script src="js/biblia.js"></script>
     <script src="js/biblia-marcacoes.js"></script>
+    <script src="js/palavra-pdf.js"></script>
     <script src="js/upload.js"></script>
     <script src="js/push.js"></script>
     <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -266,6 +267,7 @@
     let dadosCelulas = [];
     let dadosRelatorios = [];
     let listaPalavras = [];
+    let palavraAtual = null;
     let listaAgenda = [];
     let agendaManual = [];
     let modoAgendaManual = false;
@@ -1669,6 +1671,7 @@
 
     function abrirPalavra(index) {
         const p = listaPalavras[index];
+        palavraAtual = p;
         document.getElementById('modalTitulo').innerText = p.tema;
         document.getElementById('modalDataPalavra').innerText = p.data?.split('-').reverse().join('/');
         document.getElementById('modalTexto').innerText = p.texto;
@@ -1686,6 +1689,72 @@
         const dataFormatada = p.data ? p.data.split('-').reverse().join('/') : 'sem data';
         registrarLogAcao(`Visualizou a palavra "${titulo}" (${dataFormatada})`);
     }
+
+    function fecharMenuDownload() {
+        const m = document.getElementById('dlMenuPalavra');
+        if (m) m.classList.add('hidden');
+    }
+
+    function toggleMenuDownload(ev) {
+        if (ev) ev.stopPropagation();
+        const m = document.getElementById('dlMenuPalavra');
+        if (!m) return;
+        m.classList.toggle('hidden');
+    }
+
+    function baixarPalavraTXT() {
+        fecharMenuDownload();
+        if (!palavraAtual) return;
+        const btn = document.querySelector('#modalPalavra .modal-download');
+        const icon = btn && btn.querySelector('i');
+        if (icon) icon.className = 'fas fa-spinner fa-spin';
+        try {
+            const titulo = palavraAtual.tema || 'Palavra';
+            const data = palavraAtual.data || '';
+            const texto = palavraAtual.texto || '';
+            let dataFormatada = data;
+            if (data.includes('-')) { const partes = data.split('-'); dataFormatada = `${partes[2]}/${partes[1]}/${partes[0]}`; }
+            const conteudo = `${titulo}\n${dataFormatada}\n\n${texto}`;
+            const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${titulo.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            registrarLogAcao(`Baixou a palavra "${titulo}" (${dataFormatada})`);
+        } catch (e) {
+            UI.toast('Erro ao gerar arquivo TXT.', { tipo: 'erro' });
+        } finally {
+            if (icon) icon.className = 'fas fa-download';
+        }
+    }
+
+    async function baixarPalavraPDF() {
+        fecharMenuDownload();
+        if (!palavraAtual) return;
+        if (!window.PalavraPDF) { UI.toast('PDF indisponível.', { tipo: 'erro' }); return; }
+        const btn = document.querySelector('#modalPalavra .modal-download');
+        const icon = btn && btn.querySelector('i');
+        if (icon) icon.className = 'fas fa-spinner fa-spin';
+        try {
+            await PalavraPDF.gerar(palavraAtual);
+            const titulo = palavraAtual.tema || 'Palavra';
+            registrarLogAcao(`Baixou a palavra "${titulo}" em PDF`);
+        } catch (e) {
+            console.error(e);
+            UI.toast('Erro ao gerar PDF.', { tipo: 'erro' });
+        } finally {
+            if (icon) icon.className = 'fas fa-download';
+        }
+    }
+
+    document.addEventListener('click', function (ev) {
+        const m = document.getElementById('dlMenuPalavra');
+        if (m && !m.classList.contains('hidden') && !ev.target.closest('.modal-dl')) m.classList.add('hidden');
+    });
 
     function editarPalavra(index) {
         const p = listaPalavras[index];
@@ -3077,6 +3146,15 @@
 
 <div id="modalPalavra" class="modal-overlay hidden">
     <div class="modal-content">
+        <div style="display:flex; align-items:center; margin-bottom:12px;">
+            <div class="modal-dl">
+                <button class="modal-download" onclick="toggleMenuDownload(event)" title="Baixar" aria-label="Baixar"><i class="fas fa-download"></i></button>
+                <div id="dlMenuPalavra" class="dl-menu hidden">
+                    <button type="button" class="dl-item" onclick="baixarPalavraTXT()"><i class="fas fa-file-lines"></i><span>TXT</span></button>
+                    <button type="button" class="dl-item" onclick="baixarPalavraPDF()"><i class="fas fa-file-pdf"></i><span>PDF</span></button>
+                </div>
+            </div>
+        </div>
         <button class="btn-close-modal" onclick="fecharModal('modalPalavra')">&times;</button>
         <h3 id="modalTitulo"></h3><small id="modalDataPalavra"></small>
         <a id="btnLinkYoutube" href="#" target="_blank" class="btn-youtube hidden"><i class="fab fa-youtube"></i> Assistir</a>

@@ -18,6 +18,8 @@
     <script src="js/biblia.js"></script>
     <!-- Destaques por cor e notas por versículo -->
     <script src="js/biblia-marcacoes.js"></script>
+    <!-- Gerador de PDF da Palavra (TXT/PDF) -->
+    <script src="js/palavra-pdf.js"></script>
 
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="shortcut icon" type="image/png" href="icons/icon-192.png">
@@ -2129,6 +2131,7 @@
     }
 
     function baixarPalavraTXT() {
+        fecharMenuDownload();
         if (!palavraAtual) return;
         const btn = document.querySelector('.modal-download');
         const icon = btn.querySelector('i');
@@ -2157,6 +2160,42 @@
         }
         
     }
+
+    function fecharMenuDownload() {
+        const m = document.getElementById('dlMenuPalavra');
+        if (m) m.classList.add('hidden');
+    }
+
+    function toggleMenuDownload(ev) {
+        if (ev) ev.stopPropagation();
+        const m = document.getElementById('dlMenuPalavra');
+        if (!m) return;
+        m.classList.toggle('hidden');
+    }
+
+    async function baixarPalavraPDF() {
+        fecharMenuDownload();
+        if (!palavraAtual) return;
+        if (!window.PalavraPDF) { UI.toast('PDF indisponível.', { tipo: 'erro' }); return; }
+        const btn = document.querySelector('#modalPalavra .modal-download');
+        const icon = btn && btn.querySelector('i');
+        if (icon) icon.className = 'fas fa-spinner fa-spin';
+        try {
+            await PalavraPDF.gerar(palavraAtual);
+            const titulo = palavraAtual.tema || 'Palavra';
+            registrarLogAcao(`Baixou a palavra "${titulo}" em PDF`);
+        } catch (e) {
+            console.error(e);
+            UI.toast('Erro ao gerar PDF.', { tipo: 'erro' });
+        } finally {
+            if (icon) icon.className = 'fas fa-download';
+        }
+    }
+
+    document.addEventListener('click', function (ev) {
+        const m = document.getElementById('dlMenuPalavra');
+        if (m && !m.classList.contains('hidden') && !ev.target.closest('.modal-dl')) m.classList.add('hidden');
+    });
 
     // ========== AGENDA ==========
     function renderizarAgenda(lista) {
@@ -3261,7 +3300,13 @@ document.addEventListener('DOMContentLoaded', function() {
 <div id="modalPalavra" class="modal-overlay hidden" onclick="fecharModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
         <div class="modal-actions">
-            <button class="modal-download" onclick="baixarPalavraTXT()" title="Baixar TXT"><i class="fas fa-download"></i></button>
+            <div class="modal-dl">
+                <button class="modal-download" onclick="toggleMenuDownload(event)" title="Baixar" aria-label="Baixar"><i class="fas fa-download"></i></button>
+                <div id="dlMenuPalavra" class="dl-menu hidden">
+                    <button type="button" class="dl-item" onclick="baixarPalavraTXT()"><i class="fas fa-file-lines"></i><span>TXT</span></button>
+                    <button type="button" class="dl-item" onclick="baixarPalavraPDF()"><i class="fas fa-file-pdf"></i><span>PDF</span></button>
+                </div>
+            </div>
             <button class="btn-close-modal" onclick="fecharModal(null)">&times;</button>
         </div>
         <h3 id="modalTitulo" style="color:var(--primary); margin-top:10px;"></h3>
