@@ -2989,18 +2989,18 @@
             <img src="https://img.linkme.bio/img/2021/05/10141826/logo-videira-circulo-1.png" alt="Videira">
             <div class="nav-brand-text"><strong>Videira</strong><span>Jataí</span></div>
         </div>
-        <button id="btn-lista" class="nav-btn active" onclick="mudarSecao('lista')"><i class="fas fa-users"></i> <span class="nav-lbl">Membros</span><span class="nav-lbl-sm">Membros</span></button>
+        <button id="btn-minha-igreja" class="nav-btn active" onclick="mudarSecao('minha-igreja')"><i class="fas fa-chart-bar"></i> <span class="nav-lbl">Igreja</span><span class="nav-lbl-sm">Igreja</span></button>
+        <button id="btn-lista" class="nav-btn" onclick="mudarSecao('lista')"><i class="fas fa-users"></i> <span class="nav-lbl">Membros</span><span class="nav-lbl-sm">Membros</span></button>
         <button id="btn-minha-rede" class="nav-btn" onclick="mudarSecao('minha-rede')"><i class="fas fa-network-wired"></i> <span class="nav-lbl">Rede</span><span class="nav-lbl-sm">Rede</span></button>
         <button id="btn-relatorios" class="nav-btn" onclick="mudarSecao('relatorios')"><i class="fas fa-clipboard-list"></i> <span class="nav-lbl">Relatórios</span><span class="nav-lbl-sm">Relat.</span></button>
+        <button id="btn-agenda" class="nav-btn secundaria" onclick="mudarSecao('agenda')"><i class="far fa-calendar-alt"></i> <span class="nav-lbl">Agenda</span><span class="nav-lbl-sm">Agenda</span></button>
         <button id="btn-sugestoes" class="nav-btn secundaria" onclick="mudarSecao('sugestoes')"><i class="fas fa-hands-praying"></i> <span class="nav-lbl">Pedidos</span><span class="nav-lbl-sm">Pedidos</span></button>
-        <button id="btn-agenda" class="nav-btn" onclick="mudarSecao('agenda')"><i class="far fa-calendar-alt"></i> <span class="nav-lbl">Agenda</span><span class="nav-lbl-sm">Agenda</span></button>
         <button id="btn-palavras" class="nav-btn secundaria" onclick="mudarSecao('palavras')"><i class="fas fa-book-open"></i> <span class="nav-lbl">Palavras</span><span class="nav-lbl-sm">Palavras</span></button>
         <button id="btn-eventos" class="nav-btn secundaria" onclick="mudarSecao('eventos')"><i class="fas fa-calendar-check"></i> <span class="nav-lbl">Eventos</span><span class="nav-lbl-sm">Eventos</span></button>
-        <button id="btn-minha-igreja" class="nav-btn secundaria" onclick="mudarSecao('minha-igreja')"><i class="fas fa-chart-bar"></i> <span class="nav-lbl">Minha Igreja</span><span class="nav-lbl-sm">Igreja</span></button>
         <button class="nav-btn nav-more" id="btn-mais" onclick="abrirMenuNavMais()" aria-label="Mais opções"><i class="fas fa-ellipsis"></i> <span class="nav-lbl">Mais</span><span class="nav-lbl-sm">Mais</span></button>
     </nav>
 
-    <div id="secao-lista">
+    <div id="secao-lista" class="hidden">
         <div style="background:white; padding:12px; border-radius:12px; margin-bottom:15px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <h4 style="margin:0;"><span id="totalMembros">0</span> Membros</h4>
@@ -3101,7 +3101,7 @@
     </div>
 
     <!-- MINHA IGREJA (REMODELADA - PROFISSIONAL) -->
-    <div id="secao-minha-igreja" class="hidden">
+    <div id="secao-minha-igreja">
         <h4 style="margin-bottom:15px;">Indicadores da Igreja</h4>
         <div class="dashboard-grid" style="margin-bottom:25px;">
             <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="statTotalMembros">0</div><div class="stat-label">Membros</div></div>
@@ -3424,7 +3424,7 @@
             <button onclick="irParaSecaoMaisNav('sugestoes')" class="menu-mais-item"><i class="fas fa-hands-praying"></i> <span>Pedidos</span></button>
             <button onclick="irParaSecaoMaisNav('palavras')" class="menu-mais-item"><i class="fas fa-book-open"></i> <span>Palavras</span></button>
             <button onclick="irParaSecaoMaisNav('eventos')" class="menu-mais-item"><i class="fas fa-calendar-check"></i> <span>Eventos</span></button>
-            <button onclick="irParaSecaoMaisNav('minha-igreja')" class="menu-mais-item"><i class="fas fa-chart-bar"></i> <span>Igreja</span></button>
+            <button onclick="irParaSecaoMaisNav('agenda')" class="menu-mais-item"><i class="far fa-calendar-alt"></i> <span>Agenda</span></button>
         </div>
     </div>
 
