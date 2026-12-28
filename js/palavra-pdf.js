@@ -205,13 +205,25 @@
             y = desenharCabecalho(doc, logo, tema, true) + 12;
         }
 
-        function escreverLinha(txt) {
+        function estiloCorpo() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(fs);
             doc.setTextColor(COR.texto[0], COR.texto[1], COR.texto[2]);
+        }
+
+        function escreverLinha(txt) {
+            // O splitTextToSize mede a largura com a fonte atual; aplica o mesmo
+            // estilo que sera usado no desenho (inclusive apos a quebra de pagina).
+            estiloCorpo();
             var wraps = doc.splitTextToSize(txt, cw);
             for (var k = 0; k < wraps.length; k++) {
-                if (y + lh > bottom) novaPagina();
+                if (y + lh > bottom) {
+                    novaPagina();
+                    // O cabecalho de continuacao deixa o estado do texto em branco
+                    // (fonte italica 8pt). Sem reaplicar o estilo a linha seguinte
+                    // sairia invisivel (branco sobre branco).
+                    estiloCorpo();
+                }
                 doc.text(wraps[k], ml, y);
                 y += lh;
             }

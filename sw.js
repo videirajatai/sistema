@@ -1,4 +1,4 @@
-const CACHE_NAME = 'videira-pwa-v18';
+const CACHE_NAME = 'videira-pwa-v19';
 const PRECACHE = [
   './',
   './index.html',
